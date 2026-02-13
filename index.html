@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Роскомнадзор — Симулятор Блокировок</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap');
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: min(520px, 92vw);
+            height: min(520px, 92vw);
+            margin: 0 auto;
+        }
+
+        .wheel-canvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            box-shadow: 0 0 50px rgba(233, 69, 96, 0.5), 0 0 100px rgba(233, 69, 96, 0.15), inset 0 0 30px rgba(0,0,0,0.3);
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 22px solid transparent;
+            border-right: 22px solid transparent;
+            border-top: 46px solid #e94560;
+            z-index: 10;
+            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6));
+        }
+
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #e94560, #c0392b);
+            border-radius: 50%;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            box-shadow: 0 0 25px rgba(233, 69, 96, 0.7), 0 0 5px rgba(0,0,0,0.5);
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+
+        .spin-btn {
+            background: linear-gradient(135deg, #e94560, #c0392b);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .spin-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(233, 69, 96, 0.6);
+        }
+        .spin-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .spin-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            animation: btnShine 3s infinite;
+        }
+
+        @keyframes btnShine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .block-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            transition: all 0.3s;
+        }
+        .block-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(231, 76, 60, 0.6);
+        }
+        .block-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .score-bar {
+            background: rgba(255,255,255,0.1);
+            border-radius: 999px;
+            overflow: hidden;
+            height: 32px;
+        }
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e94560, #f39c12, #2ecc71);
+            transition: width 0.8s ease;
+            border-radius: 999px;
+        }
+
+        .blocked-item {
+            animation: slideIn 0.5s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .result-card {
+            animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .stamp {
+            color: #e94560;
+            border: 4px solid #e94560;
+            transform: rotate(-15deg);
+            font-size: 28px;
+            font-weight: 900;
+            padding: 8px 20px;
+            opacity: 0;
+            animation: stampIn 0.3s 0.3s forwards;
+        }
+        @keyframes stampIn {
+            from { opacity: 0; transform: rotate(-15deg) scale(3); }
+            to { opacity: 0.8; transform: rotate(-15deg) scale(1); }
+        }
+
+        .confetti {
+            position: fixed;
+            top: -10px;
+            z-index: 100;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to {
+                transform: translateY(110vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .chair-animation {
+            animation: chairBounce 0.6s ease infinite alternate;
+        }
+        @keyframes chairBounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+
+        .glow-text {
+            text-shadow: 0 0 20px rgba(233, 69, 96, 0.8), 0 0 40px rgba(233, 69, 96, 0.4);
+        }
+
+        .header-shield {
+            filter: drop-shadow(0 0 10px rgba(233, 69, 96, 0.5));
+        }
+
+        .modal-overlay {
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .rank-badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            border-radius: 50%;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="text-white">
+
+    <!-- Header -->
+    <header class="py-6 px-4 text-center relative">
+        <div class="flex items-center justify-center gap-3 mb-2">
+            <div class="header-shield text-5xl">🛡️</div>
+            <div>
+                <h1 class="text-3xl md:text-4xl font-black tracking-tight glow-text">РОСКОМНАДЗОР</h1>
+                <p class="text-sm text-gray-400 tracking-widest uppercase">Симулятор блокировок v2.0</p>
+            </div>
+            <div class="header-shield text-5xl">⚖️</div>
+        </div>
+    </header>
+
+    <!-- Score Panel -->
+    <div class="max-w-2xl mx-auto px-4 mb-6">
+        <div class="bg-white/5 backdrop-blur rounded-2xl p-4 border border-white/10">
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">⭐</span>
+                    <span class="font-bold text-lg">Баллы: <span id="score" class="text-yellow-400">0</span> / 5</span>
+                </div>
+                <div id="rank" class="rank-badge bg-gray-600 text-gray-300">Стажёр</div>
+            </div>
+            <div class="score-bar">
+                <div id="scoreBar" class="score-fill" style="width: 0%"></div>
+            </div>
+            <p id="rankHint" class="text-xs text-gray-500 mt-2 text-center">Заблокируйте 5 сервисов, чтобы получить кресло чиновника!</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-6xl mx-auto px-4 flex flex-col lg:flex-row gap-6 items-start">
+
+        <!-- Wheel Section -->
+        <div class="flex-1 flex flex-col items-center">
+            <div class="wheel-container mb-6">
+                <div class="wheel-pointer"></div>
+                <canvas id="wheelCanvas" class="wheel-canvas"></canvas>
+                <div class="wheel-center">🔒</div>
+            </div>
+
+            <button id="spinBtn" onclick="spinWheel()" class="spin-btn text-white font-bold text-xl px-10 py-4 rounded-full shadow-lg mb-4">
+                🎰 КРУТИТЬ РУЛЕТКУ
+            </button>
+
+            <!-- Result Card -->
+            <div id="resultCard" class="hidden w-full max-w-sm">
+                <div class="bg-white/10 backdrop-blur rounded-2xl p-6 border border-white/10 text-center result-card">
+                    <div id="resultIcon" class="text-6xl mb-3"></div>
+                    <h3 id="resultName" class="text-2xl font-bold mb-1"></h3>
+                    <p id="resultDesc" class="text-gray-400 text-sm mb-4"></p>
+                    <div class="flex items-center justify-center gap-3">
+                        <button id="blockBtn" onclick="blockService()" class="block-btn text-white font-bold px-8 py-3 rounded-full text-lg">
+                            🚫 ЗАБЛОКИРОВАТЬ
+                        </button>
+                        <div id="stampDiv" class="stamp hidden">ЗАБЛОКИРОВАНО</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Blocked List -->
+        <div class="w-full lg:w-80 mb-8">
+            <h3 class="text-lg font-bold mb-3 flex items-center gap-2">
+                <span>📋</span> Реестр блокировок
+                <span id="blockedCount" class="bg-red-500/30 text-red-400 text-xs px-2 py-0.5 rounded-full">0</span>
+            </h3>
+            <div id="blockedList" class="space-y-2 max-h-96 overflow-y-auto pr-1">
+                <p id="emptyList" class="text-gray-500 text-sm italic">Пока ничего не заблокировано...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Victory Modal -->
+    <div id="victoryModal" class="hidden fixed inset-0 modal-overlay z-50 flex items-center justify-center p-4">
+        <div class="bg-gradient-to-b from-gray-800 to-gray-900 rounded-3xl p-8 max-w-lg w-full text-center border border-yellow-500/30 shadow-2xl result-card">
+            <div class="chair-animation text-8xl mb-4">🪑</div>
+            <h2 class="text-3xl font-black text-yellow-400 mb-2 glow-text">ПОЗДРАВЛЯЕМ!</h2>
+            <p class="text-xl text-yellow-200 mb-4">Вы получили <strong>Кресло Чиновника</strong>!</p>
+            <div class="bg-black/30 rounded-xl p-4 mb-6">
+                <p class="text-gray-300 text-sm leading-relaxed">
+                    За выдающиеся заслуги в области блокировки интернет-сервисов вам присвоено почётное звание
+                    <span class="text-yellow-400 font-bold">"Заслуженный блокировщик РФ"</span> 
+                    и выдано персональное кожаное кресло с подогревом.
+                </p>
+            </div>
+            <div class="grid grid-cols-3 gap-3 mb-6">
+                <div class="bg-white/5 rounded-lg p-3">
+                    <div class="text-2xl">🏆</div>
+                    <div class="text-xs text-gray-400 mt-1">Достижение</div>
+                </div>
+                <div class="bg-white/5 rounded-lg p-3">
+                    <div class="text-2xl">💼</div>
+                    <div class="text-xs text-gray-400 mt-1">Портфель</div>
+                </div>
+                <div class="bg-white/5 rounded-lg p-3">
+                    <div class="text-2xl">🏛️</div>
+                    <div class="text-xs text-gray-400 mt-1">Кабинет</div>
+                </div>
+            </div>
+            <button onclick="resetGame()" class="bg-yellow-500 hover:bg-yellow-400 text-black font-bold px-8 py-3 rounded-full text-lg transition-all hover:scale-105">
+                🔄 Начать новый срок
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center py-8 mt-6 border-t border-white/10">
+        <p class="text-gray-400 text-sm">Создал: <a href="https://t.me/+FurinuHSjoc3Yjdi" target="_blank" class="text-blue-400 hover:text-blue-300 underline underline-offset-4 transition-colors">https://t.me/+FurinuHSjoc3Yjdi</a></p>
+    </footer>
+
+    <script>
+        const services = [
+            { name: 'Telegram',    icon: '✈️',  color: '#0088cc', desc: 'Мессенджер с шифрованием' },
+            { name: 'YouTube',     icon: '▶️',  color: '#FF0000', desc: 'Видеохостинг №1 в мире' },
+            { name: 'Instagram',   icon: '📸',  color: '#C13584', desc: 'Соцсеть с фоточками' },
+            { name: 'Twitter/X',   icon: '🐦',  color: '#1DA1F2', desc: 'Микроблоги и мнения' },
+            { name: 'Facebook',    icon: '👤',  color: '#4267B2', desc: 'Социальная сеть Цукерберга' },
+            { name: 'TikTok',      icon: '🎵',  color: '#ff0050', desc: 'Короткие видео и танцы' },
+            { name: 'Discord',     icon: '🎮',  color: '#5865F2', desc: 'Чат для геймеров' },
+            { name: 'WhatsApp',    icon: '💬',  color: '#25D366', desc: 'Мессенджер от Meta' },
+            { name: 'Twitch',      icon: '🎥',  color: '#9146FF', desc: 'Стриминговая платформа' },
+            { name: 'Reddit',      icon: '🤖',  color: '#FF4500', desc: 'Форум обо всём' },
+            { name: 'Wikipedia',   icon: '📚',  color: '#636466', desc: 'Свободная энциклопедия' },
+            { name: 'VPN',         icon: '🛡️',  color: '#2ecc71', desc: 'Обход блокировок' },
+        ];
+
+        // Bright alternating segment colors for readability
+        const segmentColors = [
+            '#1b3a5c', '#2c1e3f',
+            '#1b3a5c', '#2c1e3f',
+            '#1b3a5c', '#2c1e3f',
+            '#1b3a5c', '#2c1e3f',
+            '#1b3a5c', '#2c1e3f',
+            '#1b3a5c', '#2c1e3f',
+        ];
+
+        let score = 0;
+        let spinning = false;
+        let selectedService = null;
+        let blockedServices = [];
+        let currentRotation = 0;
+
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        const segmentAngle = (2 * Math.PI) / services.length;
+
+        // HiDPI support
+        const DPR = window.devicePixelRatio || 1;
+        const WHEEL_SIZE = 520;
+
+        function setupCanvas() {
+            canvas.width = WHEEL_SIZE * DPR;
+            canvas.height = WHEEL_SIZE * DPR;
+            ctx.scale(DPR, DPR);
+        }
+        setupCanvas();
+
+        function drawWheel(rotation = 0) {
+            const S = WHEEL_SIZE;
+            ctx.clearRect(0, 0, S, S);
+            const cx = S / 2, cy = S / 2, r = S / 2 - 8;
+
+            services.forEach((s, i) => {
+                const startAngle = i * segmentAngle + rotation;
+                const endAngle = startAngle + segmentAngle;
+                const isBlocked = blockedServices.includes(s.name);
+
+                // --- Draw segment background ---
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, r, startAngle, endAngle);
+                ctx.closePath();
+
+                if (isBlocked) {
+                    ctx.fillStyle = '#1a1a1a';
+                } else {
+                    // Create gradient per segment using service color
+                    const midAngle = startAngle + segmentAngle / 2;
+                    const gx = cx + Math.cos(midAngle) * r * 0.5;
+                    const gy = cy + Math.sin(midAngle) * r * 0.5;
+                    const grad = ctx.createRadialGradient(cx, cy, r * 0.15, gx, gy, r);
+                    const baseColor = i % 2 === 0 ? '#1e2d45' : '#2a1f3d';
+                    grad.addColorStop(0, baseColor);
+                    grad.addColorStop(0.6, baseColor);
+                    grad.addColorStop(1, s.color + '55');
+                    ctx.fillStyle = grad;
+                }
+                ctx.fill();
+
+                // --- Segment border ---
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, r, startAngle, endAngle);
+                ctx.closePath();
+                ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // --- Colored edge stripe ---
+                if (!isBlocked) {
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r - 2, startAngle + 0.02, endAngle - 0.02);
+                    ctx.strokeStyle = s.color;
+                    ctx.lineWidth = 5;
+                    ctx.stroke();
+                }
+
+                // --- Text and icon ---
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(startAngle + segmentAngle / 2);
+
+                // Icon — big, placed far from center
+                ctx.font = '34px serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(isBlocked ? '🚫' : s.icon, r * 0.72, 0);
+
+                // Service name — large, bold, with shadow for contrast
+                ctx.font = 'bold 16px Roboto, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                if (isBlocked) {
+                    ctx.fillStyle = '#555';
+                } else {
+                    // Text shadow for readability
+                    ctx.fillStyle = 'rgba(0,0,0,0.7)';
+                    ctx.fillText(s.name, r * 0.44 + 1, 1);
+                    ctx.fillStyle = '#ffffff';
+                }
+                ctx.fillText(s.name, r * 0.44, 0);
+
+                ctx.restore();
+            });
+
+            // --- Outer decorative ring ---
+            // Dark border
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+            ctx.strokeStyle = '#0d0d1a';
+            ctx.lineWidth = 8;
+            ctx.stroke();
+            // Red ring
+            ctx.beginPath();
+            ctx.arc(cx, cy, r + 1, 0, 2 * Math.PI);
+            ctx.strokeStyle = '#e94560';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            // --- Inner circle border ---
+            ctx.beginPath();
+            ctx.arc(cx, cy, 48, 0, 2 * Math.PI);
+            ctx.strokeStyle = 'rgba(233,69,96,0.4)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // --- Tick / notch marks on outer edge ---
+            services.forEach((_, i) => {
+                const angle = i * segmentAngle + rotation;
+                ctx.beginPath();
+                ctx.moveTo(cx + Math.cos(angle) * (r - 18), cy + Math.sin(angle) * (r - 18));
+                ctx.lineTo(cx + Math.cos(angle) * (r - 3), cy + Math.sin(angle) * (r - 3));
+                ctx.strokeStyle = '#e94560';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            });
+
+            // --- Small LED dots on outer ring ---
+            services.forEach((s, i) => {
+                const angle = i * segmentAngle + segmentAngle / 2 + rotation;
+                const dotR = r + 1;
+                const dx = cx + Math.cos(angle) * dotR;
+                const dy = cy + Math.sin(angle) * dotR;
+                ctx.beginPath();
+                ctx.arc(dx, dy, 4, 0, 2 * Math.PI);
+                ctx.fillStyle = blockedServices.includes(s.name) ? '#333' : s.color;
+                ctx.fill();
+            });
+        }
+
+        drawWheel();
+
+        function spinWheel() {
+            if (spinning) return;
+
+            const available = services.filter(s => !blockedServices.includes(s.name));
+            if (available.length === 0) {
+                alert('Все сервисы уже заблокированы! Интернет пуст.');
+                return;
+            }
+
+            spinning = true;
+            document.getElementById('spinBtn').disabled = true;
+            document.getElementById('resultCard').classList.add('hidden');
+
+            const chosen = available[Math.floor(Math.random() * available.length)];
+            const chosenIndex = services.indexOf(chosen);
+
+            const targetAngle = -chosenIndex * segmentAngle - segmentAngle / 2 - Math.PI / 2;
+            const extraSpins = (5 + Math.floor(Math.random() * 3)) * 2 * Math.PI;
+            const totalRotation = extraSpins + targetAngle - (currentRotation % (2 * Math.PI));
+
+            const finalRotation = currentRotation + totalRotation;
+            const startRotation = currentRotation;
+            const duration = 4500;
+            const startTime = performance.now();
+
+            function animate(time) {
+                const elapsed = time - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                // Smooth easing
+                const eased = 1 - Math.pow(1 - progress, 4);
+                const rot = startRotation + totalRotation * eased;
+                
+                drawWheel(rot);
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    currentRotation = finalRotation;
+                    spinning = false;
+                    document.getElementById('spinBtn').disabled = false;
+                    selectedService = chosen;
+                    showResult(chosen);
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        function showResult(service) {
+            const card = document.getElementById('resultCard');
+            card.classList.remove('hidden');
+            
+            document.getElementById('resultIcon').textContent = service.icon;
+            document.getElementById('resultName').textContent = service.name;
+            document.getElementById('resultDesc').textContent = service.desc;
+            
+            const stampDiv = document.getElementById('stampDiv');
+            stampDiv.classList.add('hidden');
+
+            const blockBtn = document.getElementById('blockBtn');
+            if (blockedServices.includes(service.name)) {
+                blockBtn.disabled = true;
+                blockBtn.textContent = '✅ Уже заблокировано';
+            } else {
+                blockBtn.disabled = false;
+                blockBtn.textContent = '🚫 ЗАБЛОКИРОВАТЬ';
+            }
+
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function blockService() {
+            if (!selectedService || blockedServices.includes(selectedService.name)) return;
+
+            blockedServices.push(selectedService.name);
+            score++;
+
+            const stampDiv = document.getElementById('stampDiv');
+            stampDiv.classList.remove('hidden');
+            stampDiv.style.animation = 'none';
+            stampDiv.offsetHeight;
+            stampDiv.style.animation = '';
+
+            const blockBtn = document.getElementById('blockBtn');
+            blockBtn.disabled = true;
+            blockBtn.textContent = '✅ Заблокировано!';
+
+            createBlockParticles();
+            updateScore();
+            addToBlockedList(selectedService);
+            drawWheel(currentRotation);
+
+            if (score >= 5) {
+                setTimeout(showVictory, 1000);
+            }
+        }
+
+        function updateScore() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('scoreBar').style.width = `${Math.min((score / 5) * 100, 100)}%`;
+            document.getElementById('blockedCount').textContent = blockedServices.length;
+
+            const rank = document.getElementById('rank');
+            const hint = document.getElementById('rankHint');
+
+            if (score === 0) {
+                rank.textContent = 'Стажёр';
+                rank.className = 'rank-badge bg-gray-600 text-gray-300';
+            } else if (score === 1) {
+                rank.textContent = 'Младший инспектор';
+                rank.className = 'rank-badge bg-blue-600/50 text-blue-300';
+                hint.textContent = 'Неплохо! Ещё 4 до кресла...';
+            } else if (score === 2) {
+                rank.textContent = 'Инспектор';
+                rank.className = 'rank-badge bg-green-600/50 text-green-300';
+                hint.textContent = 'Входите во вкус! Ещё 3...';
+            } else if (score === 3) {
+                rank.textContent = 'Старший инспектор';
+                rank.className = 'rank-badge bg-purple-600/50 text-purple-300';
+                hint.textContent = 'Вы на полпути к креслу! Ещё 2!';
+            } else if (score === 4) {
+                rank.textContent = 'Зам. начальника';
+                rank.className = 'rank-badge bg-orange-600/50 text-orange-300';
+                hint.textContent = '🔥 Ещё одна блокировка до кресла!';
+            } else {
+                rank.textContent = '🪑 Чиновник';
+                rank.className = 'rank-badge bg-yellow-500/50 text-yellow-300';
+                hint.textContent = '🎉 Вы сделали это!';
+            }
+        }
+
+        function addToBlockedList(service) {
+            const emptyMsg = document.getElementById('emptyList');
+            if (emptyMsg) emptyMsg.remove();
+
+            const list = document.getElementById('blockedList');
+            const item = document.createElement('div');
+            item.className = 'blocked-item bg-red-900/30 border border-red-500/20 rounded-xl p-3 flex items-center gap-3';
+            item.innerHTML = `
+                <span class="text-2xl">${service.icon}</span>
+                <div class="flex-1">
+                    <div class="font-bold text-sm line-through text-red-400">${service.name}</div>
+                    <div class="text-xs text-gray-500">${new Date().toLocaleTimeString('ru-RU')}</div>
+                </div>
+                <span class="text-lg">🚫</span>
+            `;
+            list.prepend(item);
+        }
+
+        function createBlockParticles() {
+            const colors = ['#e94560', '#f39c12', '#e74c3c', '#ff6b6b'];
+            for (let i = 0; i < 15; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = (Math.random() * 60 + 20) + '%';
+                particle.style.top = '50%';
+                particle.style.width = (Math.random() * 8 + 4) + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.transition = 'all 0.8s ease-out';
+                document.body.appendChild(particle);
+
+                requestAnimationFrame(() => {
+                    particle.style.left = (parseFloat(particle.style.left) + (Math.random() - 0.5) * 30) + '%';
+                    particle.style.top = (Math.random() * 40 + 30) + '%';
+                    particle.style.opacity = '0';
+                    particle.style.transform = `scale(0)`;
+                });
+
+                setTimeout(() => particle.remove(), 1000);
+            }
+        }
+
+        function showVictory() {
+            document.getElementById('victoryModal').classList.remove('hidden');
+            createConfetti();
+        }
+
+        function createConfetti() {
+            const emojis = ['🎉', '🎊', '⭐', '🪑', '🏆', '💼', '🛡️', '🎈'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.fontSize = (Math.random() * 20 + 14) + 'px';
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 60);
+            }
+        }
+
+        function resetGame() {
+            score = 0;
+            blockedServices = [];
+            selectedService = null;
+            currentRotation = 0;
+            spinning = false;
+
+            document.getElementById('victoryModal').classList.add('hidden');
+            document.getElementById('resultCard').classList.add('hidden');
+            document.getElementById('spinBtn').disabled = false;
+
+            updateScore();
+            document.getElementById('rankHint').textContent = 'Заблокируйте 5 сервисов, чтобы получить кресло чиновника!';
+
+            const list = document.getElementById('blockedList');
+            list.innerHTML = '<p id="emptyList" class="text-gray-500 text-sm italic">Пока ничего не заблокировано...</p>';
+            document.getElementById('blockedCount').textContent = '0';
+
+            const rank = document.getElementById('rank');
+            rank.textContent = 'Стажёр';
+            rank.className = 'rank-badge bg-gray-600 text-gray-300';
+
+            drawWheel();
+        }
+    </script>
+</body>
+</html>
