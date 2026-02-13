@@ -2,92 +2,95 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Роскомнадзор — Симулятор Блокировок</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap');
 
-        * { box-sizing: border-box; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'Roboto', sans-serif;
             background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
             min-height: 100vh;
+            min-height: 100dvh;
             overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
         }
 
+        /* ====== WHEEL ====== */
         .wheel-container {
             position: relative;
-            width: min(520px, 92vw);
-            height: min(520px, 92vw);
+            width: min(380px, 88vw);
+            height: min(380px, 88vw);
             margin: 0 auto;
+        }
+        @media (min-width: 768px) {
+            .wheel-container { width: 480px; height: 480px; }
         }
 
         .wheel-canvas {
             width: 100%;
             height: 100%;
             border-radius: 50%;
-            box-shadow: 0 0 50px rgba(233, 69, 96, 0.5), 0 0 100px rgba(233, 69, 96, 0.15), inset 0 0 30px rgba(0,0,0,0.3);
+            box-shadow: 0 0 40px rgba(233, 69, 96, 0.4), 0 0 80px rgba(233, 69, 96, 0.1);
         }
 
         .wheel-pointer {
             position: absolute;
-            top: -20px;
+            top: -18px;
             left: 50%;
             transform: translateX(-50%);
-            width: 0;
-            height: 0;
-            border-left: 22px solid transparent;
-            border-right: 22px solid transparent;
-            border-top: 46px solid #e94560;
+            width: 0; height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 44px solid #e94560;
             z-index: 10;
-            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6));
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.6));
         }
 
         .wheel-center {
             position: absolute;
-            top: 50%;
-            left: 50%;
+            top: 50%; left: 50%;
             transform: translate(-50%, -50%);
-            width: 80px;
-            height: 80px;
+            width: 64px; height: 64px;
             background: radial-gradient(circle, #e94560, #c0392b);
             border-radius: 50%;
             z-index: 5;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 30px;
-            box-shadow: 0 0 25px rgba(233, 69, 96, 0.7), 0 0 5px rgba(0,0,0,0.5);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 0 20px rgba(233, 69, 96, 0.7);
             border: 3px solid rgba(255,255,255,0.3);
         }
 
+        /* ====== BUTTONS — big touch targets ====== */
         .spin-btn {
             background: linear-gradient(135deg, #e94560, #c0392b);
             transition: all 0.3s;
             position: relative;
             overflow: hidden;
+            min-height: 56px;
+            min-width: 200px;
+            font-size: 20px;
+            padding: 14px 32px;
+            border-radius: 9999px;
+            border: none;
+            cursor: pointer;
         }
-        .spin-btn:hover:not(:disabled) {
-            transform: scale(1.05);
-            box-shadow: 0 0 30px rgba(233, 69, 96, 0.6);
+        @media (min-width: 768px) {
+            .spin-btn { min-height: 52px; min-width: 180px; font-size: 20px; padding: 12px 36px; }
         }
-        .spin-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
+        .spin-btn:hover:not(:disabled) { transform: scale(1.05); box-shadow: 0 0 30px rgba(233, 69, 96, 0.6); }
+        .spin-btn:active:not(:disabled) { transform: scale(0.97); }
+        .spin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
         .spin-btn::after {
             content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
+            position: absolute; top: -50%; left: -50%;
+            width: 200%; height: 200%;
             background: linear-gradient(transparent, rgba(255,255,255,0.1), transparent);
             transform: rotate(45deg);
             animation: btnShine 3s infinite;
         }
-
         @keyframes btnShine {
             0% { transform: translateX(-100%) rotate(45deg); }
             100% { transform: translateX(100%) rotate(45deg); }
@@ -96,22 +99,43 @@
         .block-btn {
             background: linear-gradient(135deg, #e74c3c, #c0392b);
             transition: all 0.3s;
+            min-height: 52px;
+            min-width: 180px;
+            font-size: 18px;
+            padding: 12px 28px;
+            border-radius: 9999px;
+            border: none;
+            cursor: pointer;
         }
-        .block-btn:hover:not(:disabled) {
-            transform: scale(1.05);
-            box-shadow: 0 0 25px rgba(231, 76, 60, 0.6);
+        @media (min-width: 768px) {
+            .block-btn { min-height: 48px; font-size: 18px; }
         }
-        .block-btn:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
+        .block-btn:hover:not(:disabled) { transform: scale(1.05); box-shadow: 0 0 25px rgba(231, 76, 60, 0.6); }
+        .block-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .auto-spin-btn {
+            min-height: 52px;
+            min-width: 80px;
+            font-size: 16px;
+            padding: 12px 18px;
+            border-radius: 9999px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s;
+        }
+        @media (min-width: 768px) {
+            .auto-spin-btn { min-height: 48px; font-size: 15px; }
         }
 
+        /* ====== PROGRESS BARS ====== */
         .score-bar {
             background: rgba(255,255,255,0.1);
             border-radius: 999px;
             overflow: hidden;
-            height: 32px;
+            height: 28px;
         }
+        @media (min-width: 768px) { .score-bar { height: 24px; } }
         .score-fill {
             height: 100%;
             background: linear-gradient(90deg, #e94560, #f39c12, #2ecc71);
@@ -119,29 +143,38 @@
             border-radius: 999px;
         }
 
-        .blocked-item {
-            animation: slideIn 0.5s ease;
+        .xp-bar {
+            background: rgba(255,255,255,0.08);
+            border-radius: 999px;
+            overflow: hidden;
+            height: 10px;
         }
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateX(-30px); }
-            to { opacity: 1; transform: translateX(0); }
+        @media (min-width: 768px) { .xp-bar { height: 8px; } }
+        .xp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #9b59b6);
+            transition: width 0.6s ease;
+            border-radius: 999px;
         }
 
-        .result-card {
-            animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        /* ====== ANIMATIONS ====== */
+        .blocked-item { animation: slideIn 0.4s ease; }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
         }
+        .result-card { animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
         @keyframes popIn {
             from { opacity: 0; transform: scale(0.5); }
             to { opacity: 1; transform: scale(1); }
         }
-
         .stamp {
             color: #e94560;
             border: 4px solid #e94560;
             transform: rotate(-15deg);
-            font-size: 28px;
+            font-size: 22px;
             font-weight: 900;
-            padding: 8px 20px;
+            padding: 6px 14px;
             opacity: 0;
             animation: stampIn 0.3s 0.3s forwards;
         }
@@ -149,227 +182,593 @@
             from { opacity: 0; transform: rotate(-15deg) scale(3); }
             to { opacity: 0.8; transform: rotate(-15deg) scale(1); }
         }
-
         .confetti {
-            position: fixed;
-            top: -10px;
-            z-index: 100;
+            position: fixed; top: -10px; z-index: 100;
             animation: fall linear forwards;
+            pointer-events: none;
         }
-        @keyframes fall {
-            to {
-                transform: translateY(110vh) rotate(720deg);
-                opacity: 0;
-            }
-        }
-
-        .chair-animation {
-            animation: chairBounce 0.6s ease infinite alternate;
-        }
+        @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+        .chair-animation { animation: chairBounce 0.6s ease infinite alternate; }
         @keyframes chairBounce {
             from { transform: translateY(0); }
             to { transform: translateY(-10px); }
         }
-
-        .glow-text {
-            text-shadow: 0 0 20px rgba(233, 69, 96, 0.8), 0 0 40px rgba(233, 69, 96, 0.4);
-        }
-
-        .header-shield {
-            filter: drop-shadow(0 0 10px rgba(233, 69, 96, 0.5));
-        }
-
-        .modal-overlay {
-            background: rgba(0,0,0,0.8);
-            backdrop-filter: blur(10px);
-        }
+        .glow-text { text-shadow: 0 0 20px rgba(233, 69, 96, 0.8), 0 0 40px rgba(233, 69, 96, 0.4); }
+        .header-shield { filter: drop-shadow(0 0 10px rgba(233, 69, 96, 0.5)); }
+        .modal-overlay { background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); }
 
         .rank-badge {
             display: inline-block;
-            padding: 2px 10px;
+            padding: 4px 12px;
             border-radius: 999px;
-            font-size: 12px;
+            font-size: 14px;
             font-weight: 700;
+            white-space: nowrap;
+        }
+        @media (min-width: 768px) { .rank-badge { font-size: 13px; padding: 3px 10px; } }
+
+        .particle { position: fixed; pointer-events: none; border-radius: 50%; z-index: 50; }
+
+        /* ====== SHOP ITEMS ====== */
+        .shop-item {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 16px;
+            transition: all 0.3s;
+            cursor: pointer;
+            min-height: 80px;
+        }
+        .shop-item:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); transform: translateY(-2px); }
+        .shop-item.owned { border-color: rgba(46,204,113,0.4); background: rgba(46,204,113,0.08); }
+        .shop-item.active-item { border-color: rgba(241,196,15,0.6); background: rgba(241,196,15,0.1); box-shadow: 0 0 15px rgba(241,196,15,0.2); }
+
+        .shop-buy-btn {
+            min-height: 44px;
+            min-width: 90px;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        @media (min-width: 768px) { .shop-buy-btn { min-height: 36px; min-width: 70px; font-size: 13px; padding: 6px 12px; } }
+
+        /* ====== TABS ====== */
+        .tab-bar {
+            display: flex;
+            gap: 4px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 4px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .tab-btn {
+            flex: 1;
+            min-width: 0;
+            min-height: 52px;
+            padding: 12px 8px;
+            border-radius: 12px;
+            font-size: 22px;
+            font-weight: 700;
+            text-align: center;
+            transition: all 0.3s;
+            border: none;
+            background: transparent;
+            color: rgba(255,255,255,0.5);
+            cursor: pointer;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .tab-btn.active { background: rgba(233, 69, 96, 0.2); color: #e94560; }
+        .tab-btn .tab-text { display: none; }
+        @media (min-width: 640px) {
+            .tab-btn { font-size: 16px; padding: 12px 16px; min-height: 48px; }
+            .tab-btn .tab-text { display: inline; }
         }
 
-        .particle {
-            position: fixed;
+        /* ====== ACHIEVEMENTS ====== */
+        .achievement { transition: all 0.3s; min-height: 70px; }
+        .achievement.unlocked { border-color: rgba(241,196,15,0.4) !important; background: rgba(241,196,15,0.08) !important; }
+        .achievement.locked { opacity: 0.4; filter: grayscale(1); }
+
+        /* ====== COMBO / COINS ====== */
+        .combo-indicator {
+            position: fixed; top: 18%; left: 50%;
+            transform: translateX(-50%); z-index: 60;
+            animation: comboPopIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55), comboFadeOut 0.5s 1.5s forwards;
             pointer-events: none;
-            border-radius: 50%;
-            z-index: 50;
         }
+        @keyframes comboPopIn {
+            from { opacity: 0; transform: translateX(-50%) scale(0.3); }
+            to { opacity: 1; transform: translateX(-50%) scale(1); }
+        }
+        @keyframes comboFadeOut { to { opacity: 0; transform: translateX(-50%) translateY(-40px) scale(1.2); } }
+
+        .coin-float {
+            position: fixed; z-index: 60; pointer-events: none;
+            animation: coinFloat 1s ease-out forwards;
+            font-size: 22px; font-weight: 900;
+            color: #f1c40f;
+            text-shadow: 0 0 10px rgba(241,196,15,0.5);
+        }
+        @keyframes coinFloat {
+            from { opacity: 1; transform: translateY(0) scale(1); }
+            to { opacity: 0; transform: translateY(-80px) scale(1.5); }
+        }
+
+        .daily-bonus { animation: pulse 2s ease-in-out infinite; }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(241,196,15,0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(241,196,15,0); }
+        }
+
+        .daily-btn {
+            min-height: 52px;
+            font-size: 17px;
+            padding: 12px 24px;
+            border-radius: 9999px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s;
+        }
+        @media (min-width: 768px) { .daily-btn { min-height: 40px; font-size: 14px; padding: 8px 20px; } }
+
+        /* ====== NOTIFICATION ====== */
+        .notification {
+            animation: notifSlide 0.4s ease, notifFade 0.4s 3s forwards;
+            position: fixed; top: 12px; right: 12px; z-index: 200;
+            max-width: 320px;
+        }
+        @media (min-width: 640px) { .notification { top: 20px; right: 20px; max-width: 360px; } }
+        @keyframes notifSlide { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes notifFade { to { opacity: 0; transform: translateX(100px); } }
+
+        .streak-fire { animation: fireGlow 0.5s ease-in-out infinite alternate; }
+        @keyframes fireGlow {
+            from { text-shadow: 0 0 5px #f39c12; }
+            to { text-shadow: 0 0 20px #e74c3c, 0 0 40px #f39c12; }
+        }
+
+        /* ====== STATS LAYOUT ====== */
+        .stats-top-row { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        @media (min-width: 520px) { .stats-top-row { grid-template-columns: 1fr auto; align-items: center; } }
+
+        .stats-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+        @media (max-width: 519px) { .stats-chips { justify-content: center; } }
+
+        .stat-chip {
+            display: flex; align-items: center; gap: 6px;
+            padding: 8px 14px;
+            border-radius: 12px;
+            min-height: 44px;
+            font-size: 16px;
+        }
+        @media (min-width: 768px) { .stat-chip { padding: 6px 12px; min-height: 36px; font-size: 14px; } }
+
+        /* ====== GAME LAYOUT ====== */
+        .game-layout { display: flex; flex-direction: column; gap: 24px; align-items: center; }
+        @media (min-width: 1024px) { .game-layout { flex-direction: row; align-items: flex-start; } }
+        .sidebar { width: 100%; max-width: 440px; }
+        @media (min-width: 1024px) { .sidebar { width: 300px; max-width: none; flex-shrink: 0; } }
+
+        /* ====== POWER-UP BUTTONS ====== */
+        .powerup-btn {
+            width: 100%;
+            min-height: 52px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 16px;
+            text-align: left;
+            transition: all 0.3s;
+            border: 1px solid;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .powerup-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        @media (min-width: 768px) {
+            .powerup-btn { min-height: 42px; font-size: 14px; padding: 8px 12px; }
+        }
+
+        /* ====== BLOCKED LIST ITEMS ====== */
+        .blocked-item {
+            min-height: 52px;
+            padding: 10px 12px;
+            font-size: 15px;
+        }
+        @media (min-width: 768px) { .blocked-item { min-height: 40px; padding: 8px 10px; font-size: 13px; } }
+
+        /* ====== VICTORY MODAL BUTTONS ====== */
+        .victory-continue-btn {
+            min-height: 56px;
+            min-width: 200px;
+            font-size: 20px;
+            padding: 14px 32px;
+            border-radius: 9999px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s;
+        }
+        @media (min-width: 768px) { .victory-continue-btn { min-height: 48px; font-size: 18px; padding: 12px 28px; } }
+        .victory-continue-btn:hover { transform: scale(1.05); }
+
+        .victory-reset-btn {
+            min-height: 44px;
+            font-size: 16px;
+            padding: 10px 20px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        @media (min-width: 768px) { .victory-reset-btn { min-height: 36px; font-size: 14px; } }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 10px; }
     </style>
 </head>
 <body class="text-white">
 
     <!-- Header -->
-    <header class="py-6 px-4 text-center relative">
-        <div class="flex items-center justify-center gap-3 mb-2">
-            <div class="header-shield text-5xl">🛡️</div>
+    <header class="py-3 px-4 text-center">
+        <div class="flex items-center justify-center gap-3">
+            <div class="header-shield text-4xl md:text-5xl">🛡️</div>
             <div>
-                <h1 class="text-3xl md:text-4xl font-black tracking-tight glow-text">РОСКОМНАДЗОР</h1>
-                <p class="text-sm text-gray-400 tracking-widest uppercase">Симулятор блокировок v2.0</p>
+                <h1 class="text-2xl md:text-4xl font-black tracking-tight glow-text">РОСКОМНАДЗОР</h1>
+                <p class="text-xs md:text-sm text-gray-400 tracking-widest uppercase">Симулятор блокировок v3.0</p>
             </div>
-            <div class="header-shield text-5xl">⚖️</div>
+            <div class="header-shield text-4xl md:text-5xl">⚖️</div>
         </div>
     </header>
 
-    <!-- Score Panel -->
-    <div class="max-w-2xl mx-auto px-4 mb-6">
+    <!-- Top Stats Bar -->
+    <div class="max-w-5xl mx-auto px-3 md:px-4 mb-3">
         <div class="bg-white/5 backdrop-blur rounded-2xl p-4 border border-white/10">
-            <div class="flex items-center justify-between mb-2">
-                <div class="flex items-center gap-2">
-                    <span class="text-2xl">⭐</span>
-                    <span class="font-bold text-lg">Баллы: <span id="score" class="text-yellow-400">0</span> / 5</span>
+            <div class="stats-top-row">
+                <!-- Level & XP -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-gradient-to-br from-purple-600 to-blue-600 w-12 h-12 md:w-12 md:h-12 rounded-xl flex items-center justify-center font-black text-lg shrink-0" id="levelBadge">1</div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between text-sm md:text-sm mb-1">
+                            <span class="font-bold text-base">Ур. <span id="levelNum">1</span></span>
+                            <span class="text-gray-400 text-xs"><span id="xpCurrent">0</span>/<span id="xpNeeded">100</span> XP</span>
+                        </div>
+                        <div class="xp-bar">
+                            <div id="xpBar" class="xp-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
                 </div>
-                <div id="rank" class="rank-badge bg-gray-600 text-gray-300">Стажёр</div>
+                <!-- Chips -->
+                <div class="stats-chips">
+                    <div class="stat-chip bg-yellow-500/10 border border-yellow-500/20">
+                        <span class="text-lg">🪙</span>
+                        <span class="font-bold text-yellow-400" id="coinsDisplay">0</span>
+                    </div>
+                    <div class="stat-chip bg-orange-500/10 border border-orange-500/20">
+                        <span class="text-lg streak-fire" id="streakIcon">🔥</span>
+                        <span class="font-bold text-orange-400" id="streakDisplay">x1</span>
+                    </div>
+                    <div id="rank" class="rank-badge bg-gray-600 text-gray-300">Стажёр</div>
+                </div>
             </div>
-            <div class="score-bar">
-                <div id="scoreBar" class="score-fill" style="width: 0%"></div>
-            </div>
-            <p id="rankHint" class="text-xs text-gray-500 mt-2 text-center">Заблокируйте 5 сервисов, чтобы получить кресло чиновника!</p>
         </div>
     </div>
 
-    <!-- Main Content -->
-    <div class="max-w-6xl mx-auto px-4 flex flex-col lg:flex-row gap-6 items-start">
+    <!-- Navigation Tabs -->
+    <div class="max-w-5xl mx-auto px-3 md:px-4 mb-3">
+        <div class="tab-bar">
+            <button onclick="switchTab('game')" class="tab-btn active" id="tabGame">🎰 <span class="tab-text">Рулетка</span></button>
+            <button onclick="switchTab('shop')" class="tab-btn" id="tabShop">🏪 <span class="tab-text">Магазин</span></button>
+            <button onclick="switchTab('achievements')" class="tab-btn" id="tabAchievements">🏆 <span class="tab-text">Награды</span></button>
+            <button onclick="switchTab('stats')" class="tab-btn" id="tabStats">📊 <span class="tab-text">Стат.</span></button>
+        </div>
+    </div>
 
-        <!-- Wheel Section -->
-        <div class="flex-1 flex flex-col items-center">
-            <div class="wheel-container mb-6">
-                <div class="wheel-pointer"></div>
-                <canvas id="wheelCanvas" class="wheel-canvas"></canvas>
-                <div class="wheel-center">🔒</div>
-            </div>
-
-            <button id="spinBtn" onclick="spinWheel()" class="spin-btn text-white font-bold text-xl px-10 py-4 rounded-full shadow-lg mb-4">
-                🎰 КРУТИТЬ РУЛЕТКУ
-            </button>
-
-            <!-- Result Card -->
-            <div id="resultCard" class="hidden w-full max-w-sm">
-                <div class="bg-white/10 backdrop-blur rounded-2xl p-6 border border-white/10 text-center result-card">
-                    <div id="resultIcon" class="text-6xl mb-3"></div>
-                    <h3 id="resultName" class="text-2xl font-bold mb-1"></h3>
-                    <p id="resultDesc" class="text-gray-400 text-sm mb-4"></p>
-                    <div class="flex items-center justify-center gap-3">
-                        <button id="blockBtn" onclick="blockService()" class="block-btn text-white font-bold px-8 py-3 rounded-full text-lg">
-                            🚫 ЗАБЛОКИРОВАТЬ
-                        </button>
-                        <div id="stampDiv" class="stamp hidden">ЗАБЛОКИРОВАНО</div>
+    <!-- GAME TAB -->
+    <div id="panelGame" class="max-w-6xl mx-auto px-3 md:px-4 pb-4">
+        <!-- Score Panel -->
+        <div class="max-w-2xl mx-auto mb-4">
+            <div class="bg-white/5 backdrop-blur rounded-2xl p-4 border border-white/10">
+                <div class="flex items-center justify-between mb-2 gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">⭐</span>
+                        <span class="font-bold text-base">Баллы: <span id="score" class="text-yellow-400">0</span>/<span id="targetScore">5</span></span>
                     </div>
+                    <span id="rankHint" class="text-xs text-gray-500 text-right">Заблокируйте 5 сервисов!</span>
+                </div>
+                <div class="score-bar">
+                    <div id="scoreBar" class="score-fill" style="width: 0%"></div>
                 </div>
             </div>
         </div>
 
-        <!-- Blocked List -->
-        <div class="w-full lg:w-80 mb-8">
-            <h3 class="text-lg font-bold mb-3 flex items-center gap-2">
-                <span>📋</span> Реестр блокировок
-                <span id="blockedCount" class="bg-red-500/30 text-red-400 text-xs px-2 py-0.5 rounded-full">0</span>
-            </h3>
-            <div id="blockedList" class="space-y-2 max-h-96 overflow-y-auto pr-1">
-                <p id="emptyList" class="text-gray-500 text-sm italic">Пока ничего не заблокировано...</p>
+        <div class="game-layout">
+            <!-- Wheel Section -->
+            <div class="flex-1 flex flex-col items-center w-full">
+                <div class="wheel-container mb-5">
+                    <div class="wheel-pointer"></div>
+                    <canvas id="wheelCanvas" class="wheel-canvas"></canvas>
+                    <div class="wheel-center">🔒</div>
+                </div>
+
+                <div class="flex items-center gap-3 mb-4 flex-wrap justify-center">
+                    <button id="spinBtn" onclick="spinWheel()" class="spin-btn text-white font-bold shadow-lg">
+                        🎰 КРУТИТЬ
+                    </button>
+                    <button id="autoSpinBtn" onclick="toggleAutoSpin()" class="hidden auto-spin-btn bg-purple-600 hover:bg-purple-500 text-white" title="Авто-спин">
+                        ⚡ АВТО
+                    </button>
+                </div>
+
+                <!-- Daily Bonus -->
+                <button id="dailyBonusBtn" onclick="claimDailyBonus()" class="daily-bonus daily-btn bg-gradient-to-r from-yellow-600 to-orange-600 text-white mb-4 hover:scale-105">
+                    🎁 Бонус: +50 🪙
+                </button>
+
+                <!-- Result Card -->
+                <div id="resultCard" class="hidden w-full max-w-md">
+                    <div class="bg-white/10 backdrop-blur rounded-2xl p-5 md:p-6 border border-white/10 text-center result-card">
+                        <div id="resultIcon" class="text-5xl md:text-6xl mb-3"></div>
+                        <h3 id="resultName" class="text-xl md:text-2xl font-bold mb-2"></h3>
+                        <p id="resultDesc" class="text-gray-400 text-sm md:text-base mb-2"></p>
+                        <p id="resultReward" class="text-yellow-400 text-sm md:text-base mb-4"></p>
+                        <div class="flex items-center justify-center gap-4 flex-wrap">
+                            <button id="blockBtn" onclick="blockService()" class="block-btn text-white font-bold">
+                                🚫 ЗАБЛОКИРОВАТЬ
+                            </button>
+                            <div id="stampDiv" class="stamp hidden">ЗАБЛОКИРОВАНО</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <h3 class="text-base md:text-lg font-bold mb-3 flex items-center gap-2">
+                    <span>📋</span> Реестр блокировок
+                    <span id="blockedCount" class="bg-red-500/30 text-red-400 text-sm px-3 py-1 rounded-full">0</span>
+                </h3>
+                <div id="blockedList" class="space-y-2 max-h-72 md:max-h-80 overflow-y-auto pr-1">
+                    <p id="emptyList" class="text-gray-500 text-sm italic">Пока ничего не заблокировано...</p>
+                </div>
+
+                <!-- Power-ups -->
+                <div class="mt-4 space-y-2">
+                    <h4 class="text-sm md:text-base font-bold text-gray-400">⚡ Бонусы</h4>
+                    <button onclick="usePowerUp('doubleXP')" id="puDoubleXP" class="powerup-btn bg-blue-600/20 border-blue-500/30 hover:bg-blue-600/30" disabled>
+                        <span class="font-bold">📘 2x XP</span> <span id="puDoubleXPCount" class="text-blue-400 text-lg font-bold">0</span>
+                    </button>
+                    <button onclick="usePowerUp('doubleCoins')" id="puDoubleCoins" class="powerup-btn bg-yellow-600/20 border-yellow-500/30 hover:bg-yellow-600/30" disabled>
+                        <span class="font-bold">💰 2x Монеты</span> <span id="puDoubleCoinsCount" class="text-yellow-400 text-lg font-bold">0</span>
+                    </button>
+                    <button onclick="usePowerUp('lucky')" id="puLucky" class="powerup-btn bg-green-600/20 border-green-500/30 hover:bg-green-600/30" disabled>
+                        <span class="font-bold">🍀 Удача</span> <span id="puLuckyCount" class="text-green-400 text-lg font-bold">0</span>
+                    </button>
+                </div>
             </div>
         </div>
+    </div>
+
+    <!-- SHOP TAB -->
+    <div id="panelShop" class="hidden max-w-5xl mx-auto px-3 md:px-4 pb-8">
+        <div class="text-center mb-6">
+            <h2 class="text-2xl md:text-3xl font-black mb-2">🏪 Магазин Чиновника</h2>
+            <p class="text-gray-400 text-sm md:text-base">Тратьте монеты на улучшения</p>
+            <div class="inline-flex items-center gap-2 bg-yellow-500/10 px-5 py-3 rounded-xl border border-yellow-500/20 mt-3">
+                <span class="text-2xl">🪙</span>
+                <span class="font-bold text-yellow-400 text-2xl" id="shopCoins">0</span>
+            </div>
+        </div>
+
+        <div class="mb-6">
+            <h3 class="text-lg md:text-xl font-bold mb-3">🎨 Скины колеса</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="shopSkins"></div>
+        </div>
+        <div class="mb-6">
+            <h3 class="text-lg md:text-xl font-bold mb-3">⚡ Бустеры</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="shopBoosters"></div>
+        </div>
+        <div class="mb-6">
+            <h3 class="text-lg md:text-xl font-bold mb-3">🔓 Навыки</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="shopSkills"></div>
+        </div>
+    </div>
+
+    <!-- ACHIEVEMENTS TAB -->
+    <div id="panelAchievements" class="hidden max-w-5xl mx-auto px-3 md:px-4 pb-8">
+        <div class="text-center mb-6">
+            <h2 class="text-2xl md:text-3xl font-black mb-2">🏆 Достижения</h2>
+            <p class="text-gray-400 text-sm md:text-base">Разблокировано: <span id="achieveCount">0</span> / <span id="achieveTotal">0</span></p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="achievementsList"></div>
+    </div>
+
+    <!-- STATS TAB -->
+    <div id="panelStats" class="hidden max-w-3xl mx-auto px-3 md:px-4 pb-8">
+        <div class="text-center mb-6">
+            <h2 class="text-2xl md:text-3xl font-black mb-2">📊 Статистика</h2>
+            <p class="text-gray-400 text-sm md:text-base">Ваша карьера в цифрах</p>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-3" id="statsGrid"></div>
     </div>
 
     <!-- Victory Modal -->
     <div id="victoryModal" class="hidden fixed inset-0 modal-overlay z-50 flex items-center justify-center p-4">
-        <div class="bg-gradient-to-b from-gray-800 to-gray-900 rounded-3xl p-8 max-w-lg w-full text-center border border-yellow-500/30 shadow-2xl result-card">
-            <div class="chair-animation text-8xl mb-4">🪑</div>
-            <h2 class="text-3xl font-black text-yellow-400 mb-2 glow-text">ПОЗДРАВЛЯЕМ!</h2>
-            <p class="text-xl text-yellow-200 mb-4">Вы получили <strong>Кресло Чиновника</strong>!</p>
-            <div class="bg-black/30 rounded-xl p-4 mb-6">
-                <p class="text-gray-300 text-sm leading-relaxed">
-                    За выдающиеся заслуги в области блокировки интернет-сервисов вам присвоено почётное звание
-                    <span class="text-yellow-400 font-bold">"Заслуженный блокировщик РФ"</span> 
-                    и выдано персональное кожаное кресло с подогревом.
-                </p>
-            </div>
-            <div class="grid grid-cols-3 gap-3 mb-6">
-                <div class="bg-white/5 rounded-lg p-3">
-                    <div class="text-2xl">🏆</div>
-                    <div class="text-xs text-gray-400 mt-1">Достижение</div>
-                </div>
-                <div class="bg-white/5 rounded-lg p-3">
-                    <div class="text-2xl">💼</div>
-                    <div class="text-xs text-gray-400 mt-1">Портфель</div>
-                </div>
-                <div class="bg-white/5 rounded-lg p-3">
-                    <div class="text-2xl">🏛️</div>
-                    <div class="text-xs text-gray-400 mt-1">Кабинет</div>
-                </div>
-            </div>
-            <button onclick="resetGame()" class="bg-yellow-500 hover:bg-yellow-400 text-black font-bold px-8 py-3 rounded-full text-lg transition-all hover:scale-105">
-                🔄 Начать новый срок
+        <div class="bg-gradient-to-b from-gray-800 to-gray-900 rounded-3xl p-6 md:p-8 max-w-lg w-full text-center border border-yellow-500/30 shadow-2xl result-card max-h-[90vh] overflow-y-auto">
+            <div class="chair-animation text-7xl md:text-8xl mb-4" id="victoryIcon">🪑</div>
+            <h2 class="text-3xl md:text-4xl font-black text-yellow-400 mb-3 glow-text" id="victoryTitle">ПОВЫШЕНИЕ!</h2>
+            <p class="text-xl md:text-2xl text-yellow-200 mb-4" id="victoryText"></p>
+            <div class="bg-black/30 rounded-xl p-4 mb-5" id="victoryDesc"></div>
+            <div class="grid grid-cols-3 gap-3 mb-5" id="victoryRewards"></div>
+            <button onclick="continueGame()" class="victory-continue-btn bg-yellow-500 hover:bg-yellow-400 text-black">
+                🚀 Продолжить
+            </button>
+            <button onclick="resetGame()" class="victory-reset-btn block mx-auto mt-3 text-gray-400 hover:text-white">
+                🔄 Начать заново
             </button>
         </div>
     </div>
 
+    <!-- Level Up Notification -->
+    <div id="levelUpNotif" class="hidden fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
+        <div class="bg-gradient-to-b from-purple-900/90 to-blue-900/90 border border-purple-400/50 rounded-2xl p-6 text-center result-card backdrop-blur">
+            <div class="text-5xl mb-3">⬆️</div>
+            <h3 class="text-xl font-black text-purple-300">УРОВЕНЬ <span id="newLevelNum">2</span>!</h3>
+            <p class="text-sm text-gray-300 mt-2" id="levelUpReward"></p>
+        </div>
+    </div>
+
     <!-- Footer -->
-    <footer class="text-center py-8 mt-6 border-t border-white/10">
-        <p class="text-gray-400 text-sm">Создал: <a href="https://t.me/+FurinuHSjoc3Yjdi" target="_blank" class="text-blue-400 hover:text-blue-300 underline underline-offset-4 transition-colors">https://t.me/+FurinuHSjoc3Yjdi</a></p>
+    <footer class="text-center py-5 mt-4 border-t border-white/10">
+        <p class="text-gray-400 text-sm md:text-base">Создал: <a href="https://t.me/+FurinuHSjoc3Yjdi" target="_blank" class="text-blue-400 hover:text-blue-300 underline underline-offset-4 transition-colors">https://t.me/+FurinuHSjoc3Yjdi</a></p>
     </footer>
 
     <script>
+        // ============ SERVICES ============
         const services = [
-            { name: 'Telegram',    icon: '✈️',  color: '#0088cc', desc: 'Мессенджер с шифрованием' },
-            { name: 'YouTube',     icon: '▶️',  color: '#FF0000', desc: 'Видеохостинг №1 в мире' },
-            { name: 'Instagram',   icon: '📸',  color: '#C13584', desc: 'Соцсеть с фоточками' },
-            { name: 'Twitter/X',   icon: '🐦',  color: '#1DA1F2', desc: 'Микроблоги и мнения' },
-            { name: 'Facebook',    icon: '👤',  color: '#4267B2', desc: 'Социальная сеть Цукерберга' },
-            { name: 'TikTok',      icon: '🎵',  color: '#ff0050', desc: 'Короткие видео и танцы' },
-            { name: 'Discord',     icon: '🎮',  color: '#5865F2', desc: 'Чат для геймеров' },
-            { name: 'WhatsApp',    icon: '💬',  color: '#25D366', desc: 'Мессенджер от Meta' },
-            { name: 'Twitch',      icon: '🎥',  color: '#9146FF', desc: 'Стриминговая платформа' },
-            { name: 'Reddit',      icon: '🤖',  color: '#FF4500', desc: 'Форум обо всём' },
-            { name: 'Wikipedia',   icon: '📚',  color: '#636466', desc: 'Свободная энциклопедия' },
-            { name: 'VPN',         icon: '🛡️',  color: '#2ecc71', desc: 'Обход блокировок' },
+            { name: 'Telegram',    icon: '✈️',  color: '#0088cc', desc: 'Мессенджер с шифрованием', rarity: 'common', coins: 10, xp: 20 },
+            { name: 'YouTube',     icon: '▶️',  color: '#FF0000', desc: 'Видеохостинг №1 в мире', rarity: 'rare', coins: 25, xp: 40 },
+            { name: 'Instagram',   icon: '📸',  color: '#C13584', desc: 'Соцсеть с фоточками', rarity: 'common', coins: 15, xp: 25 },
+            { name: 'Twitter/X',   icon: '🐦',  color: '#1DA1F2', desc: 'Микроблоги и мнения', rarity: 'common', coins: 12, xp: 20 },
+            { name: 'Facebook',    icon: '👤',  color: '#4267B2', desc: 'Социальная сеть Цукерберга', rarity: 'common', coins: 12, xp: 20 },
+            { name: 'TikTok',      icon: '🎵',  color: '#ff0050', desc: 'Короткие видео и танцы', rarity: 'rare', coins: 20, xp: 35 },
+            { name: 'Discord',     icon: '🎮',  color: '#5865F2', desc: 'Чат для геймеров', rarity: 'common', coins: 15, xp: 25 },
+            { name: 'WhatsApp',    icon: '💬',  color: '#25D366', desc: 'Мессенджер от Meta', rarity: 'common', coins: 12, xp: 20 },
+            { name: 'Twitch',      icon: '🎥',  color: '#9146FF', desc: 'Стриминговая платформа', rarity: 'rare', coins: 20, xp: 30 },
+            { name: 'Reddit',      icon: '🤖',  color: '#FF4500', desc: 'Форум обо всём', rarity: 'common', coins: 12, xp: 20 },
+            { name: 'Wikipedia',   icon: '📚',  color: '#636466', desc: 'Свободная энциклопедия', rarity: 'epic', coins: 35, xp: 50 },
+            { name: 'VPN',         icon: '🛡️',  color: '#2ecc71', desc: 'Обход блокировок', rarity: 'legendary', coins: 50, xp: 75 },
         ];
 
-        // Bright alternating segment colors for readability
-        const segmentColors = [
-            '#1b3a5c', '#2c1e3f',
-            '#1b3a5c', '#2c1e3f',
-            '#1b3a5c', '#2c1e3f',
-            '#1b3a5c', '#2c1e3f',
-            '#1b3a5c', '#2c1e3f',
-            '#1b3a5c', '#2c1e3f',
+        const rarityNames = { common: 'Обычный', rare: 'Редкий', epic: 'Эпический', legendary: 'Легендарный' };
+        const rarityColors = { common: '#95a5a6', rare: '#3498db', epic: '#9b59b6', legendary: '#f39c12' };
+
+        // ============ RANKS ============
+        const ranks = [
+            { name: 'Стажёр', icon: '📎', target: 5, color: 'bg-gray-600 text-gray-300' },
+            { name: 'Мл. инспектор', icon: '📋', target: 10, color: 'bg-blue-600/50 text-blue-300' },
+            { name: 'Инспектор', icon: '🔍', target: 15, color: 'bg-green-600/50 text-green-300' },
+            { name: 'Ст. инспектор', icon: '📊', target: 20, color: 'bg-purple-600/50 text-purple-300' },
+            { name: 'Зам. начальника', icon: '💼', target: 30, color: 'bg-orange-600/50 text-orange-300' },
+            { name: 'Начальник', icon: '🏢', target: 40, color: 'bg-red-600/50 text-red-300' },
+            { name: 'Директор', icon: '🏛️', target: 55, color: 'bg-indigo-600/50 text-indigo-300' },
+            { name: 'Зам. министра', icon: '⚖️', target: 70, color: 'bg-pink-600/50 text-pink-300' },
+            { name: 'Министр', icon: '👑', target: 90, color: 'bg-yellow-600/50 text-yellow-300' },
+            { name: 'Верховный', icon: '🪑', target: 999, color: 'bg-amber-500/50 text-amber-200' },
         ];
 
-        let score = 0;
-        let spinning = false;
-        let selectedService = null;
-        let blockedServices = [];
-        let currentRotation = 0;
+        // ============ SHOP ============
+        const shopItems = {
+            skins: [
+                { id: 'skin_classic', name: 'Классический', icon: '🎨', desc: 'Стандартная тема', price: 0 },
+                { id: 'skin_neon', name: 'Неон', icon: '💜', desc: 'Неоновые цвета', price: 100 },
+                { id: 'skin_gold', name: 'Золотое', icon: '✨', desc: 'Золотые грани', price: 300 },
+                { id: 'skin_matrix', name: 'Матрица', icon: '💚', desc: 'Тона хакеров', price: 500 },
+                { id: 'skin_fire', name: 'Огненное', icon: '🔥', desc: 'Пылающие сегменты', price: 800 },
+                { id: 'skin_ice', name: 'Ледяное', icon: '❄️', desc: 'Холодные тона', price: 600 },
+            ],
+            boosters: [
+                { id: 'boost_2xp', name: '2x XP (3 шт)', icon: '📘', desc: 'Двойной опыт', price: 75, type: 'doubleXP', amount: 3 },
+                { id: 'boost_2coins', name: '2x Монеты (3 шт)', icon: '💰', desc: 'Двойные монеты', price: 75, type: 'doubleCoins', amount: 3 },
+                { id: 'boost_lucky', name: 'Удача (3 шт)', icon: '🍀', desc: 'Шанс редких x2', price: 120, type: 'lucky', amount: 3 },
+                { id: 'boost_mega_2xp', name: '2x XP (10 шт)', icon: '📗', desc: 'Мега-пак опыта', price: 200, type: 'doubleXP', amount: 10 },
+                { id: 'boost_mega_2coins', name: '2x Монеты (10 шт)', icon: '💎', desc: 'Мега-пак монет', price: 200, type: 'doubleCoins', amount: 10 },
+            ],
+            skills: [
+                { id: 'skill_autospin', name: 'Авто-спин', icon: '⚡', desc: 'Кнопка авто-спина', price: 250, oneTime: true },
+                { id: 'skill_coinbonus', name: 'Монеты +25%', icon: '🪙', desc: 'Постоянно +25%', price: 400, oneTime: true },
+                { id: 'skill_xpbonus', name: 'XP +25%', icon: '📈', desc: 'Постоянно +25%', price: 400, oneTime: true },
+                { id: 'skill_streak', name: 'Супер-стрик', icon: '🔥', desc: 'Стрик растёт x2', price: 350, oneTime: true },
+                { id: 'skill_critical', name: 'Крит. удар', icon: '💥', desc: '15% шанс на x3', price: 600, oneTime: true },
+            ]
+        };
 
+        // ============ ACHIEVEMENTS ============
+        const achievements = [
+            { id: 'first_block', name: 'Первый шаг', desc: 'Заблокируйте 1 сервис', icon: '🎯', check: () => gs.totalBlocked >= 1 },
+            { id: 'block_5', name: 'Вкусил', desc: 'Заблокируйте 5', icon: '📋', check: () => gs.totalBlocked >= 5 },
+            { id: 'block_10', name: 'Цензор', desc: 'Заблокируйте 10', icon: '🔨', check: () => gs.totalBlocked >= 10 },
+            { id: 'block_25', name: 'Мастер', desc: 'Заблокируйте 25', icon: '⚔️', check: () => gs.totalBlocked >= 25 },
+            { id: 'block_50', name: 'Легенда', desc: 'Заблокируйте 50', icon: '🏅', check: () => gs.totalBlocked >= 50 },
+            { id: 'block_100', name: 'Стена', desc: 'Заблокируйте 100', icon: '🏰', check: () => gs.totalBlocked >= 100 },
+            { id: 'coins_100', name: 'Копилка', desc: 'Накопите 100 монет', icon: '🐷', check: () => gs.coins >= 100 },
+            { id: 'coins_500', name: 'Казначей', desc: 'Накопите 500 монет', icon: '💰', check: () => gs.coins >= 500 },
+            { id: 'coins_1000', name: 'Олигарх', desc: 'Накопите 1000 монет', icon: '🤑', check: () => gs.coins >= 1000 },
+            { id: 'level_5', name: 'Карьерист', desc: 'Уровень 5', icon: '📈', check: () => gs.level >= 5 },
+            { id: 'level_10', name: 'Профи', desc: 'Уровень 10', icon: '🎓', check: () => gs.level >= 10 },
+            { id: 'level_20', name: 'Ветеран', desc: 'Уровень 20', icon: '🎖️', check: () => gs.level >= 20 },
+            { id: 'streak_3', name: 'Серия!', desc: 'Стрик x3', icon: '🔥', check: () => gs.maxStreak >= 3 },
+            { id: 'streak_5', name: 'Горячо!', desc: 'Стрик x5', icon: '💥', check: () => gs.maxStreak >= 5 },
+            { id: 'streak_10', name: 'Неудержим', desc: 'Стрик x10', icon: '🌋', check: () => gs.maxStreak >= 10 },
+            { id: 'rank_inspector', name: 'На службе', desc: 'Звание Инспектор', icon: '🔍', check: () => gs.rankIndex >= 2 },
+            { id: 'rank_boss', name: 'Начальство', desc: 'Звание Начальник', icon: '🏢', check: () => gs.rankIndex >= 5 },
+            { id: 'rank_minister', name: 'Министр!', desc: 'Звание Министр', icon: '👑', check: () => gs.rankIndex >= 8 },
+            { id: 'buy_skin', name: 'Модник', desc: 'Купите скин', icon: '🎨', check: () => gs.ownedSkins.length > 1 },
+            { id: 'spins_50', name: 'Азартный', desc: '50 вращений', icon: '🎰', check: () => gs.totalSpins >= 50 },
+            { id: 'spins_100', name: 'Рулеточник', desc: '100 вращений', icon: '🎡', check: () => gs.totalSpins >= 100 },
+            { id: 'all_blocked', name: 'Тотальная!', desc: 'Все 12 за раунд', icon: '🌐', check: () => gs.blockedServices.length >= 12 },
+            { id: 'legendary_block', name: 'Легенд. улов', desc: 'Легендарный блок', icon: '⭐', check: () => gs.legendaryBlocked > 0 },
+            { id: 'shop_3', name: 'Шопоголик', desc: '3 покупки', icon: '🛒', check: () => gs.totalPurchases >= 3 },
+        ];
+
+        // ============ GAME STATE ============
+        let gs = {
+            score: 0, totalBlocked: 0, coins: 0, xp: 0, level: 1,
+            streak: 1, maxStreak: 1, lastBlockTime: 0, rankIndex: 0,
+            blockedServices: [], selectedService: null, spinning: false,
+            currentRotation: 0, totalSpins: 0, legendaryBlocked: 0,
+            totalPurchases: 0, ownedSkins: ['skin_classic'], activeSkin: 'skin_classic',
+            ownedSkills: [], powerUps: { doubleXP: 0, doubleCoins: 0, lucky: 0 },
+            activePowerUps: { doubleXP: false, doubleCoins: false, lucky: false },
+            unlockedAchievements: [], dailyClaimed: false, autoSpin: false,
+            totalCoinsEarned: 0, totalXPEarned: 0,
+        };
+
+        // ============ CANVAS ============
         const canvas = document.getElementById('wheelCanvas');
         const ctx = canvas.getContext('2d');
         const segmentAngle = (2 * Math.PI) / services.length;
-
-        // HiDPI support
-        const DPR = window.devicePixelRatio || 1;
+        const DPR = Math.min(window.devicePixelRatio || 1, 3);
         const WHEEL_SIZE = 520;
 
         function setupCanvas() {
             canvas.width = WHEEL_SIZE * DPR;
             canvas.height = WHEEL_SIZE * DPR;
-            ctx.scale(DPR, DPR);
+            ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
         }
         setupCanvas();
+
+        // ============ SKIN COLORS ============
+        const skinThemes = {
+            skin_classic: { bg1: '#1e2d45', bg2: '#2a1f3d', accent: '#e94560' },
+            skin_neon: { bg1: '#1a0a2e', bg2: '#0a1a2e', accent: '#ff00ff' },
+            skin_gold: { bg1: '#2a2000', bg2: '#1a1500', accent: '#ffd700' },
+            skin_matrix: { bg1: '#001a00', bg2: '#000a00', accent: '#00ff41' },
+            skin_fire: { bg1: '#2a0a00', bg2: '#1a0500', accent: '#ff4500' },
+            skin_ice: { bg1: '#001a2a', bg2: '#000a1a', accent: '#00bfff' },
+        };
 
         function drawWheel(rotation = 0) {
             const S = WHEEL_SIZE;
             ctx.clearRect(0, 0, S, S);
-            const cx = S / 2, cy = S / 2, r = S / 2 - 8;
+            const cx = S / 2, cy = S / 2, r = S / 2 - 12;
+            const theme = skinThemes[gs.activeSkin] || skinThemes.skin_classic;
 
             services.forEach((s, i) => {
                 const startAngle = i * segmentAngle + rotation;
                 const endAngle = startAngle + segmentAngle;
-                const isBlocked = blockedServices.includes(s.name);
+                const isBlocked = gs.blockedServices.includes(s.name);
 
-                // --- Draw segment background ---
                 ctx.beginPath();
                 ctx.moveTo(cx, cy);
                 ctx.arc(cx, cy, r, startAngle, endAngle);
@@ -378,12 +777,11 @@
                 if (isBlocked) {
                     ctx.fillStyle = '#1a1a1a';
                 } else {
-                    // Create gradient per segment using service color
                     const midAngle = startAngle + segmentAngle / 2;
                     const gx = cx + Math.cos(midAngle) * r * 0.5;
                     const gy = cy + Math.sin(midAngle) * r * 0.5;
                     const grad = ctx.createRadialGradient(cx, cy, r * 0.15, gx, gy, r);
-                    const baseColor = i % 2 === 0 ? '#1e2d45' : '#2a1f3d';
+                    const baseColor = i % 2 === 0 ? theme.bg1 : theme.bg2;
                     grad.addColorStop(0, baseColor);
                     grad.addColorStop(0.6, baseColor);
                     grad.addColorStop(1, s.color + '55');
@@ -391,141 +789,128 @@
                 }
                 ctx.fill();
 
-                // --- Segment border ---
                 ctx.beginPath();
                 ctx.moveTo(cx, cy);
                 ctx.arc(cx, cy, r, startAngle, endAngle);
                 ctx.closePath();
-                ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+                ctx.lineWidth = 1;
                 ctx.stroke();
 
-                // --- Colored edge stripe ---
                 if (!isBlocked) {
                     ctx.beginPath();
                     ctx.arc(cx, cy, r - 2, startAngle + 0.02, endAngle - 0.02);
                     ctx.strokeStyle = s.color;
-                    ctx.lineWidth = 5;
+                    ctx.lineWidth = 6;
                     ctx.stroke();
                 }
 
-                // --- Text and icon ---
                 ctx.save();
                 ctx.translate(cx, cy);
                 ctx.rotate(startAngle + segmentAngle / 2);
 
-                // Icon — big, placed far from center
-                ctx.font = '34px serif';
+                ctx.font = '32px serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(isBlocked ? '🚫' : s.icon, r * 0.72, 0);
+                ctx.fillText(isBlocked ? '🚫' : s.icon, r * 0.75, 0);
 
-                // Service name — large, bold, with shadow for contrast
-                ctx.font = 'bold 16px Roboto, sans-serif';
+                ctx.font = 'bold 15px Roboto, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
 
                 if (isBlocked) {
                     ctx.fillStyle = '#555';
+                    ctx.fillText(s.name, r * 0.44, 0);
                 } else {
-                    // Text shadow for readability
-                    ctx.fillStyle = 'rgba(0,0,0,0.7)';
+                    ctx.fillStyle = 'rgba(0,0,0,0.9)';
                     ctx.fillText(s.name, r * 0.44 + 1, 1);
-                    ctx.fillStyle = '#ffffff';
+                    ctx.fillStyle = '#fff';
+                    ctx.fillText(s.name, r * 0.44, 0);
                 }
-                ctx.fillText(s.name, r * 0.44, 0);
-
                 ctx.restore();
             });
 
-            // --- Outer decorative ring ---
-            // Dark border
             ctx.beginPath();
             ctx.arc(cx, cy, r, 0, 2 * Math.PI);
             ctx.strokeStyle = '#0d0d1a';
             ctx.lineWidth = 8;
             ctx.stroke();
-            // Red ring
             ctx.beginPath();
             ctx.arc(cx, cy, r + 1, 0, 2 * Math.PI);
-            ctx.strokeStyle = '#e94560';
-            ctx.lineWidth = 4;
+            ctx.strokeStyle = theme.accent;
+            ctx.lineWidth = 3;
             ctx.stroke();
 
-            // --- Inner circle border ---
             ctx.beginPath();
-            ctx.arc(cx, cy, 48, 0, 2 * Math.PI);
-            ctx.strokeStyle = 'rgba(233,69,96,0.4)';
+            ctx.arc(cx, cy, 40, 0, 2 * Math.PI);
+            ctx.strokeStyle = theme.accent + '66';
             ctx.lineWidth = 2;
             ctx.stroke();
 
-            // --- Tick / notch marks on outer edge ---
             services.forEach((_, i) => {
                 const angle = i * segmentAngle + rotation;
                 ctx.beginPath();
                 ctx.moveTo(cx + Math.cos(angle) * (r - 18), cy + Math.sin(angle) * (r - 18));
                 ctx.lineTo(cx + Math.cos(angle) * (r - 3), cy + Math.sin(angle) * (r - 3));
-                ctx.strokeStyle = '#e94560';
-                ctx.lineWidth = 3;
+                ctx.strokeStyle = theme.accent;
+                ctx.lineWidth = 2.5;
                 ctx.stroke();
             });
 
-            // --- Small LED dots on outer ring ---
             services.forEach((s, i) => {
                 const angle = i * segmentAngle + segmentAngle / 2 + rotation;
                 const dotR = r + 1;
-                const dx = cx + Math.cos(angle) * dotR;
-                const dy = cy + Math.sin(angle) * dotR;
                 ctx.beginPath();
-                ctx.arc(dx, dy, 4, 0, 2 * Math.PI);
-                ctx.fillStyle = blockedServices.includes(s.name) ? '#333' : s.color;
+                ctx.arc(cx + Math.cos(angle) * dotR, cy + Math.sin(angle) * dotR, 4, 0, 2 * Math.PI);
+                ctx.fillStyle = gs.blockedServices.includes(s.name) ? '#333' : s.color;
                 ctx.fill();
             });
         }
 
         drawWheel();
 
+        // ============ WHEEL SPIN ============
         function spinWheel() {
-            if (spinning) return;
+            if (gs.spinning) return;
 
-            const available = services.filter(s => !blockedServices.includes(s.name));
-            if (available.length === 0) {
-                alert('Все сервисы уже заблокированы! Интернет пуст.');
-                return;
-            }
+            const available = services.filter(s => !gs.blockedServices.includes(s.name));
+            if (available.length === 0) { resetRound(); return; }
 
-            spinning = true;
+            gs.spinning = true;
+            gs.totalSpins++;
             document.getElementById('spinBtn').disabled = true;
             document.getElementById('resultCard').classList.add('hidden');
 
-            const chosen = available[Math.floor(Math.random() * available.length)];
-            const chosenIndex = services.indexOf(chosen);
+            let chosen;
+            if (gs.activePowerUps.lucky) {
+                const rareOnes = available.filter(s => s.rarity !== 'common');
+                chosen = (rareOnes.length > 0 && Math.random() < 0.6) ? rareOnes[Math.floor(Math.random() * rareOnes.length)] : available[Math.floor(Math.random() * available.length)];
+            } else {
+                chosen = available[Math.floor(Math.random() * available.length)];
+            }
 
+            const chosenIndex = services.indexOf(chosen);
             const targetAngle = -chosenIndex * segmentAngle - segmentAngle / 2 - Math.PI / 2;
             const extraSpins = (5 + Math.floor(Math.random() * 3)) * 2 * Math.PI;
-            const totalRotation = extraSpins + targetAngle - (currentRotation % (2 * Math.PI));
-
-            const finalRotation = currentRotation + totalRotation;
-            const startRotation = currentRotation;
-            const duration = 4500;
+            const totalRotation = extraSpins + targetAngle - (gs.currentRotation % (2 * Math.PI));
+            const finalRotation = gs.currentRotation + totalRotation;
+            const startRotation = gs.currentRotation;
+            const duration = 4000;
             const startTime = performance.now();
 
             function animate(time) {
                 const elapsed = time - startTime;
                 const progress = Math.min(elapsed / duration, 1);
-                // Smooth easing
                 const eased = 1 - Math.pow(1 - progress, 4);
-                const rot = startRotation + totalRotation * eased;
-                
-                drawWheel(rot);
+                drawWheel(startRotation + totalRotation * eased);
 
                 if (progress < 1) {
                     requestAnimationFrame(animate);
                 } else {
-                    currentRotation = finalRotation;
-                    spinning = false;
+                    gs.currentRotation = finalRotation;
+                    gs.spinning = false;
                     document.getElementById('spinBtn').disabled = false;
-                    selectedService = chosen;
+                    gs.selectedService = chosen;
                     showResult(chosen);
                 }
             }
@@ -535,31 +920,69 @@
         function showResult(service) {
             const card = document.getElementById('resultCard');
             card.classList.remove('hidden');
-            
+
             document.getElementById('resultIcon').textContent = service.icon;
             document.getElementById('resultName').textContent = service.name;
             document.getElementById('resultDesc').textContent = service.desc;
-            
-            const stampDiv = document.getElementById('stampDiv');
-            stampDiv.classList.add('hidden');
+
+            let coinReward = Math.floor(service.coins * gs.streak);
+            let xpReward = Math.floor(service.xp * gs.streak);
+            const rarityColor = rarityColors[service.rarity];
+            const rarityLabel = rarityNames[service.rarity];
+
+            document.getElementById('resultReward').innerHTML = `
+                <span style="color:${rarityColor}" class="font-bold">[${rarityLabel}]</span> · 
+                +${coinReward} 🪙 · +${xpReward} XP · x${gs.streak} 🔥
+            `;
+            document.getElementById('stampDiv').classList.add('hidden');
 
             const blockBtn = document.getElementById('blockBtn');
-            if (blockedServices.includes(service.name)) {
+            if (gs.blockedServices.includes(service.name)) {
                 blockBtn.disabled = true;
                 blockBtn.textContent = '✅ Уже заблокировано';
             } else {
                 blockBtn.disabled = false;
                 blockBtn.textContent = '🚫 ЗАБЛОКИРОВАТЬ';
             }
-
-            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
         }
 
         function blockService() {
-            if (!selectedService || blockedServices.includes(selectedService.name)) return;
+            if (!gs.selectedService || gs.blockedServices.includes(gs.selectedService.name)) return;
 
-            blockedServices.push(selectedService.name);
-            score++;
+            const service = gs.selectedService;
+            gs.blockedServices.push(service.name);
+            gs.score++;
+            gs.totalBlocked++;
+
+            if (service.rarity === 'legendary') gs.legendaryBlocked++;
+
+            const now = Date.now();
+            if (now - gs.lastBlockTime < 15000) {
+                gs.streak = Math.min(gs.streak + (gs.ownedSkills.includes('skill_streak') ? 2 : 1), 15);
+            } else { gs.streak = 1; }
+            gs.lastBlockTime = now;
+            if (gs.streak > gs.maxStreak) gs.maxStreak = gs.streak;
+
+            let coinReward = Math.floor(service.coins * gs.streak);
+            let xpReward = Math.floor(service.xp * gs.streak);
+
+            if (gs.activePowerUps.doubleXP) { xpReward *= 2; gs.powerUps.doubleXP--; gs.activePowerUps.doubleXP = gs.powerUps.doubleXP > 0; }
+            if (gs.activePowerUps.doubleCoins) { coinReward *= 2; gs.powerUps.doubleCoins--; gs.activePowerUps.doubleCoins = gs.powerUps.doubleCoins > 0; }
+            if (gs.activePowerUps.lucky) { gs.powerUps.lucky--; gs.activePowerUps.lucky = gs.powerUps.lucky > 0; }
+
+            if (gs.ownedSkills.includes('skill_coinbonus')) coinReward = Math.floor(coinReward * 1.25);
+            if (gs.ownedSkills.includes('skill_xpbonus')) xpReward = Math.floor(xpReward * 1.25);
+
+            if (gs.ownedSkills.includes('skill_critical') && Math.random() < 0.15) {
+                coinReward *= 3; xpReward *= 3;
+                showCombo('💥 КРИТ x3!');
+            }
+
+            gs.coins += coinReward;
+            gs.totalCoinsEarned += coinReward;
+            addXP(xpReward);
+            gs.totalXPEarned += xpReward;
 
             const stampDiv = document.getElementById('stampDiv');
             stampDiv.classList.remove('hidden');
@@ -567,141 +990,496 @@
             stampDiv.offsetHeight;
             stampDiv.style.animation = '';
 
-            const blockBtn = document.getElementById('blockBtn');
-            blockBtn.disabled = true;
-            blockBtn.textContent = '✅ Заблокировано!';
+            document.getElementById('blockBtn').disabled = true;
+            document.getElementById('blockBtn').textContent = '✅ Заблокировано!';
 
+            showCoinFloat(coinReward);
             createBlockParticles();
-            updateScore();
-            addToBlockedList(selectedService);
-            drawWheel(currentRotation);
+            updateAllUI();
+            addToBlockedList(service);
+            drawWheel(gs.currentRotation);
+            updatePowerUpUI();
 
-            if (score >= 5) {
-                setTimeout(showVictory, 1000);
+            if (gs.streak > 1) showCombo(`🔥 x${gs.streak}!`);
+
+            checkRankPromotion();
+            checkAchievements();
+            saveGame();
+
+            if (gs.autoSpin) {
+                setTimeout(() => {
+                    if (services.filter(s => !gs.blockedServices.includes(s.name)).length > 0) spinWheel();
+                }, 1500);
             }
         }
 
-        function updateScore() {
-            document.getElementById('score').textContent = score;
-            document.getElementById('scoreBar').style.width = `${Math.min((score / 5) * 100, 100)}%`;
-            document.getElementById('blockedCount').textContent = blockedServices.length;
+        function resetRound() {
+            gs.blockedServices = [];
+            gs.score = 0;
+            gs.currentRotation = 0;
+            document.getElementById('resultCard').classList.add('hidden');
+            document.getElementById('blockedList').innerHTML = '<p id="emptyList" class="text-gray-500 text-sm italic">Пока ничего не заблокировано...</p>';
+            updateAllUI();
+            drawWheel();
+            showNotification('🔄', 'Новый раунд!', 'Все сервисы разблокированы!');
+        }
+
+        // ============ XP & LEVELING ============
+        function getXPNeeded(level) { return Math.floor(100 * Math.pow(1.3, level - 1)); }
+
+        function addXP(amount) {
+            gs.xp += amount;
+            while (gs.xp >= getXPNeeded(gs.level)) {
+                gs.xp -= getXPNeeded(gs.level);
+                gs.level++;
+                onLevelUp();
+            }
+        }
+
+        function onLevelUp() {
+            const bonus = gs.level * 15;
+            gs.coins += bonus;
+            document.getElementById('newLevelNum').textContent = gs.level;
+            document.getElementById('levelUpReward').textContent = `+${bonus} 🪙 бонус!`;
+            const notif = document.getElementById('levelUpNotif');
+            notif.classList.remove('hidden');
+            setTimeout(() => notif.classList.add('hidden'), 2500);
+            createConfetti(15);
+            checkAchievements();
+        }
+
+        // ============ RANK PROMOTION ============
+        function checkRankPromotion() {
+            const cur = ranks[gs.rankIndex];
+            if (gs.totalBlocked >= cur.target && gs.rankIndex < ranks.length - 1) {
+                gs.rankIndex++;
+                showVictory(ranks[gs.rankIndex]);
+            }
+        }
+
+        function showVictory(rank) {
+            document.getElementById('victoryIcon').textContent = rank.icon;
+            document.getElementById('victoryTitle').textContent = 'ПОВЫШЕНИЕ!';
+            document.getElementById('victoryText').innerHTML = `Звание: <strong>${rank.name}</strong>!`;
+            const bonusCoins = (gs.rankIndex + 1) * 50;
+            gs.coins += bonusCoins;
+            document.getElementById('victoryDesc').innerHTML = `<p class="text-gray-300 text-base">Премия <span class="text-yellow-400 font-bold">+${bonusCoins} 🪙</span>!</p>`;
+            document.getElementById('victoryRewards').innerHTML = `
+                <div class="bg-white/5 rounded-lg p-3"><div class="text-2xl">${rank.icon}</div><div class="text-xs text-gray-400 mt-1">${rank.name}</div></div>
+                <div class="bg-white/5 rounded-lg p-3"><div class="text-2xl">🪙</div><div class="text-xs text-gray-400 mt-1">+${bonusCoins}</div></div>
+                <div class="bg-white/5 rounded-lg p-3"><div class="text-2xl">⭐</div><div class="text-xs text-gray-400 mt-1">Ур. ${gs.level}</div></div>
+            `;
+            document.getElementById('victoryModal').classList.remove('hidden');
+            createConfetti(30);
+            updateAllUI();
+        }
+
+        function continueGame() {
+            document.getElementById('victoryModal').classList.add('hidden');
+            resetRound();
+        }
+
+        // ============ UI UPDATES ============
+        function updateAllUI() {
+            document.getElementById('score').textContent = gs.score;
+            const cur = ranks[gs.rankIndex];
+            document.getElementById('targetScore').textContent = cur.target;
+            document.getElementById('scoreBar').style.width = `${Math.min((gs.totalBlocked / cur.target) * 100, 100)}%`;
+            document.getElementById('blockedCount').textContent = gs.blockedServices.length;
+            document.getElementById('coinsDisplay').textContent = gs.coins;
+            document.getElementById('shopCoins').textContent = gs.coins;
+            document.getElementById('streakDisplay').textContent = `x${gs.streak}`;
+            document.getElementById('levelNum').textContent = gs.level;
+            document.getElementById('levelBadge').textContent = gs.level;
+            document.getElementById('xpCurrent').textContent = gs.xp;
+            document.getElementById('xpNeeded').textContent = getXPNeeded(gs.level);
+            document.getElementById('xpBar').style.width = `${(gs.xp / getXPNeeded(gs.level)) * 100}%`;
 
             const rank = document.getElementById('rank');
-            const hint = document.getElementById('rankHint');
+            rank.textContent = `${cur.icon} ${cur.name}`;
+            rank.className = `rank-badge ${cur.color}`;
 
-            if (score === 0) {
-                rank.textContent = 'Стажёр';
-                rank.className = 'rank-badge bg-gray-600 text-gray-300';
-            } else if (score === 1) {
-                rank.textContent = 'Младший инспектор';
-                rank.className = 'rank-badge bg-blue-600/50 text-blue-300';
-                hint.textContent = 'Неплохо! Ещё 4 до кресла...';
-            } else if (score === 2) {
-                rank.textContent = 'Инспектор';
-                rank.className = 'rank-badge bg-green-600/50 text-green-300';
-                hint.textContent = 'Входите во вкус! Ещё 3...';
-            } else if (score === 3) {
-                rank.textContent = 'Старший инспектор';
-                rank.className = 'rank-badge bg-purple-600/50 text-purple-300';
-                hint.textContent = 'Вы на полпути к креслу! Ещё 2!';
-            } else if (score === 4) {
-                rank.textContent = 'Зам. начальника';
-                rank.className = 'rank-badge bg-orange-600/50 text-orange-300';
-                hint.textContent = '🔥 Ещё одна блокировка до кресла!';
-            } else {
-                rank.textContent = '🪑 Чиновник';
-                rank.className = 'rank-badge bg-yellow-500/50 text-yellow-300';
-                hint.textContent = '🎉 Вы сделали это!';
+            const remain = cur.target - gs.totalBlocked;
+            document.getElementById('rankHint').textContent = remain > 0 ? `Ещё ${remain} до повышения!` : 'Макс. ранг!';
+
+            if (gs.ownedSkills.includes('skill_autospin')) {
+                const btn = document.getElementById('autoSpinBtn');
+                btn.classList.remove('hidden');
+                btn.textContent = gs.autoSpin ? '⚡ ✓' : '⚡ АВТО';
+                btn.classList.toggle('bg-green-600', gs.autoSpin);
+                btn.classList.toggle('bg-purple-600', !gs.autoSpin);
             }
+        }
+
+        function updatePowerUpUI() {
+            ['doubleXP', 'doubleCoins', 'lucky'].forEach(t => {
+                const c = gs.powerUps[t];
+                document.getElementById(`pu${t.charAt(0).toUpperCase() + t.slice(1)}Count`).textContent = c;
+                document.getElementById(`pu${t.charAt(0).toUpperCase() + t.slice(1)}`).disabled = c <= 0;
+            });
+        }
+
+        function usePowerUp(type) {
+            if (gs.powerUps[type] <= 0) return;
+            gs.activePowerUps[type] = true;
+            const names = { doubleXP: '2x XP', doubleCoins: '2x Монеты', lucky: 'Удача' };
+            showNotification('⚡', 'Бустер!', `${names[type]} активирован!`);
+            updatePowerUpUI();
         }
 
         function addToBlockedList(service) {
-            const emptyMsg = document.getElementById('emptyList');
-            if (emptyMsg) emptyMsg.remove();
-
+            const empty = document.getElementById('emptyList');
+            if (empty) empty.remove();
             const list = document.getElementById('blockedList');
             const item = document.createElement('div');
-            item.className = 'blocked-item bg-red-900/30 border border-red-500/20 rounded-xl p-3 flex items-center gap-3';
+            item.className = 'blocked-item bg-red-900/30 border border-red-500/20 rounded-xl flex items-center gap-3';
             item.innerHTML = `
-                <span class="text-2xl">${service.icon}</span>
-                <div class="flex-1">
+                <span class="text-xl">${service.icon}</span>
+                <div class="flex-1 min-w-0">
                     <div class="font-bold text-sm line-through text-red-400">${service.name}</div>
                     <div class="text-xs text-gray-500">${new Date().toLocaleTimeString('ru-RU')}</div>
                 </div>
-                <span class="text-lg">🚫</span>
+                <span style="color:${rarityColors[service.rarity]}" class="text-xs font-bold">${rarityNames[service.rarity]}</span>
+                <span class="text-base">🚫</span>
             `;
             list.prepend(item);
         }
 
-        function createBlockParticles() {
-            const colors = ['#e94560', '#f39c12', '#e74c3c', '#ff6b6b'];
-            for (let i = 0; i < 15; i++) {
-                const particle = document.createElement('div');
-                particle.className = 'particle';
-                particle.style.left = (Math.random() * 60 + 20) + '%';
-                particle.style.top = '50%';
-                particle.style.width = (Math.random() * 8 + 4) + 'px';
-                particle.style.height = particle.style.width;
-                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
-                particle.style.transition = 'all 0.8s ease-out';
-                document.body.appendChild(particle);
+        // ============ SHOP ============
+        function renderShop() {
+            document.getElementById('shopSkins').innerHTML = shopItems.skins.map(item => {
+                const owned = gs.ownedSkins.includes(item.id);
+                const active = gs.activeSkin === item.id;
+                return `<div class="shop-item ${owned ? 'owned' : ''} ${active ? 'active-item' : ''}" onclick="buyOrActivateSkin('${item.id}')">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="text-3xl">${item.icon}</span>
+                        <div class="min-w-0"><div class="font-bold text-base">${item.name}</div><div class="text-xs text-gray-400">${item.desc}</div></div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        ${owned ? (active ? '<span class="text-yellow-400 text-sm font-bold">✓ Активно</span>' : '<span class="text-green-400 text-sm font-bold">Куплено</span>') : `<span class="text-yellow-400 font-bold text-lg">${item.price} 🪙</span>`}
+                        ${!owned ? `<button class="shop-buy-btn bg-yellow-500/20 text-yellow-400">Купить</button>` : (!active ? `<button class="shop-buy-btn bg-green-500/20 text-green-400">Надеть</button>` : '')}
+                    </div>
+                </div>`;
+            }).join('');
 
-                requestAnimationFrame(() => {
-                    particle.style.left = (parseFloat(particle.style.left) + (Math.random() - 0.5) * 30) + '%';
-                    particle.style.top = (Math.random() * 40 + 30) + '%';
-                    particle.style.opacity = '0';
-                    particle.style.transform = `scale(0)`;
-                });
+            document.getElementById('shopBoosters').innerHTML = shopItems.boosters.map(item => `
+                <div class="shop-item" onclick="buyBooster('${item.id}')">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="text-3xl">${item.icon}</span>
+                        <div class="min-w-0"><div class="font-bold text-base">${item.name}</div><div class="text-xs text-gray-400">${item.desc}</div></div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-yellow-400 font-bold text-lg">${item.price} 🪙</span>
+                        <button class="shop-buy-btn bg-yellow-500/20 text-yellow-400">Купить</button>
+                    </div>
+                </div>
+            `).join('');
 
-                setTimeout(() => particle.remove(), 1000);
+            document.getElementById('shopSkills').innerHTML = shopItems.skills.map(item => {
+                const owned = gs.ownedSkills.includes(item.id);
+                return `<div class="shop-item ${owned ? 'owned' : ''}" onclick="buySkill('${item.id}')">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="text-3xl">${item.icon}</span>
+                        <div class="min-w-0"><div class="font-bold text-base">${item.name}</div><div class="text-xs text-gray-400">${item.desc}</div></div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        ${owned ? '<span class="text-green-400 text-sm font-bold">✓ Куплено</span>' : `<span class="text-yellow-400 font-bold text-lg">${item.price} 🪙</span><button class="shop-buy-btn bg-yellow-500/20 text-yellow-400">Купить</button>`}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function buyOrActivateSkin(id) {
+            const item = shopItems.skins.find(s => s.id === id);
+            if (!item) return;
+            if (gs.ownedSkins.includes(id)) {
+                gs.activeSkin = id;
+                drawWheel(gs.currentRotation);
+                showNotification('🎨', 'Скин!', item.name);
+            } else if (gs.coins >= item.price) {
+                gs.coins -= item.price;
+                gs.ownedSkins.push(id);
+                gs.activeSkin = id;
+                gs.totalPurchases++;
+                drawWheel(gs.currentRotation);
+                showNotification('🛍️', 'Куплено!', item.name);
+            } else {
+                showNotification('❌', 'Мало монет!', `Нужно ${item.price} 🪙`);
+                return;
+            }
+            renderShop(); updateAllUI(); checkAchievements(); saveGame();
+        }
+
+        function buyBooster(id) {
+            const item = shopItems.boosters.find(b => b.id === id);
+            if (!item) return;
+            if (gs.coins >= item.price) {
+                gs.coins -= item.price;
+                gs.powerUps[item.type] += item.amount;
+                gs.totalPurchases++;
+                showNotification('⚡', 'Куплено!', item.name);
+                renderShop(); updateAllUI(); updatePowerUpUI(); checkAchievements(); saveGame();
+            } else {
+                showNotification('❌', 'Мало монет!', `Нужно ${item.price} 🪙`);
             }
         }
 
-        function showVictory() {
-            document.getElementById('victoryModal').classList.remove('hidden');
-            createConfetti();
+        function buySkill(id) {
+            const item = shopItems.skills.find(s => s.id === id);
+            if (!item || gs.ownedSkills.includes(id)) return;
+            if (gs.coins >= item.price) {
+                gs.coins -= item.price;
+                gs.ownedSkills.push(id);
+                gs.totalPurchases++;
+                showNotification('🔓', 'Навык!', item.name);
+                renderShop(); updateAllUI(); checkAchievements(); saveGame();
+            } else {
+                showNotification('❌', 'Мало монет!', `Нужно ${item.price} 🪙`);
+            }
         }
 
-        function createConfetti() {
-            const emojis = ['🎉', '🎊', '⭐', '🪑', '🏆', '💼', '🛡️', '🎈'];
-            for (let i = 0; i < 50; i++) {
+        // ============ ACHIEVEMENTS ============
+        function renderAchievements() {
+            document.getElementById('achievementsList').innerHTML = achievements.map(a => {
+                const u = gs.unlockedAchievements.includes(a.id);
+                return `<div class="achievement ${u ? 'unlocked' : 'locked'} bg-white/5 border border-white/10 rounded-xl p-4">
+                    <div class="flex items-center gap-3">
+                        <span class="text-3xl">${u ? a.icon : '🔒'}</span>
+                        <div class="min-w-0 flex-1"><div class="font-bold text-base">${a.name}</div><div class="text-sm text-gray-400">${a.desc}</div></div>
+                        ${u ? '<span class="text-yellow-400 text-lg">✓</span>' : ''}
+                    </div>
+                </div>`;
+            }).join('');
+            document.getElementById('achieveCount').textContent = gs.unlockedAchievements.length;
+            document.getElementById('achieveTotal').textContent = achievements.length;
+        }
+
+        function checkAchievements() {
+            let newU = [];
+            achievements.forEach(a => {
+                if (!gs.unlockedAchievements.includes(a.id) && a.check()) {
+                    gs.unlockedAchievements.push(a.id);
+                    newU.push(a);
+                }
+            });
+            newU.forEach(a => {
+                gs.coins += 25;
+                showNotification('🏆', 'Достижение!', `${a.icon} ${a.name} +25 🪙`);
+            });
+            if (newU.length > 0) { renderAchievements(); updateAllUI(); }
+        }
+
+        // ============ STATS ============
+        function renderStats() {
+            const stats = [
+                { icon: '🚫', label: 'Заблокировано', value: gs.totalBlocked },
+                { icon: '🎰', label: 'Вращений', value: gs.totalSpins },
+                { icon: '🪙', label: 'Заработано', value: gs.totalCoinsEarned },
+                { icon: '⭐', label: 'Всего XP', value: gs.totalXPEarned },
+                { icon: '🔥', label: 'Макс. стрик', value: `x${gs.maxStreak}` },
+                { icon: '📊', label: 'Уровень', value: gs.level },
+                { icon: '🏆', label: 'Достижений', value: `${gs.unlockedAchievements.length}/${achievements.length}` },
+                { icon: '🎨', label: 'Скинов', value: gs.ownedSkins.length },
+                { icon: '💼', label: 'Звание', value: ranks[gs.rankIndex].name },
+                { icon: '⭐', label: 'Легенд. блоков', value: gs.legendaryBlocked },
+                { icon: '🛒', label: 'Покупок', value: gs.totalPurchases },
+                { icon: '💰', label: 'Баланс', value: gs.coins },
+            ];
+            document.getElementById('statsGrid').innerHTML = stats.map(s => `
+                <div class="bg-white/5 border border-white/10 rounded-xl p-4 text-center">
+                    <div class="text-2xl mb-2">${s.icon}</div>
+                    <div class="text-xl md:text-2xl font-bold">${s.value}</div>
+                    <div class="text-xs md:text-sm text-gray-400">${s.label}</div>
+                </div>
+            `).join('');
+        }
+
+        // ============ TABS ============
+        function switchTab(tab) {
+            ['game', 'shop', 'achievements', 'stats'].forEach(t => {
+                document.getElementById(`panel${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.toggle('hidden', t !== tab);
+                document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.toggle('active', t === tab);
+            });
+            if (tab === 'shop') { renderShop(); document.getElementById('shopCoins').textContent = gs.coins; }
+            if (tab === 'achievements') renderAchievements();
+            if (tab === 'stats') renderStats();
+        }
+
+        // ============ DAILY BONUS ============
+        function claimDailyBonus() {
+            if (gs.dailyClaimed) { showNotification('⏰', 'Получено!', 'Завтра будет новый бонус.'); return; }
+            gs.dailyClaimed = true;
+            gs.coins += 50;
+            gs.totalCoinsEarned += 50;
+            showNotification('🎁', 'Бонус!', '+50 🪙!');
+            const btn = document.getElementById('dailyBonusBtn');
+            btn.disabled = true;
+            btn.textContent = '✅ Получен';
+            btn.classList.remove('daily-bonus');
+            updateAllUI(); checkAchievements(); saveGame();
+        }
+
+        // ============ AUTO-SPIN ============
+        function toggleAutoSpin() {
+            gs.autoSpin = !gs.autoSpin;
+            updateAllUI();
+            if (gs.autoSpin && !gs.spinning) spinWheel();
+        }
+
+        // ============ EFFECTS ============
+        function showCombo(text) {
+            const el = document.createElement('div');
+            el.className = 'combo-indicator';
+            el.innerHTML = `<div class="bg-gradient-to-r from-orange-600 to-red-600 text-white font-black text-xl md:text-2xl px-6 py-3 rounded-2xl shadow-2xl border border-orange-400/50">${text}</div>`;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 2500);
+        }
+
+        function showCoinFloat(amount) {
+            const el = document.createElement('div');
+            el.className = 'coin-float';
+            el.textContent = `+${amount} 🪙`;
+            el.style.left = '50%';
+            el.style.top = '40%';
+            el.style.transform = 'translateX(-50%)';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1200);
+        }
+
+        function showNotification(icon, title, text) {
+            const el = document.createElement('div');
+            el.className = 'notification';
+            el.innerHTML = `<div class="bg-gray-800/95 backdrop-blur border border-white/10 rounded-xl p-4 shadow-2xl">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">${icon}</span>
+                    <div><div class="font-bold text-sm">${title}</div><div class="text-xs text-gray-400">${text}</div></div>
+                </div>
+            </div>`;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 4000);
+        }
+
+        function createBlockParticles() {
+            const colors = ['#e94560', '#f39c12', '#e74c3c', '#ff6b6b', '#ffd700'];
+            for (let i = 0; i < 12; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = (Math.random() * 60 + 20) + '%';
+                p.style.top = '50%';
+                const size = (Math.random() * 8 + 4) + 'px';
+                p.style.width = size; p.style.height = size;
+                p.style.background = colors[Math.floor(Math.random() * colors.length)];
+                p.style.transition = 'all 0.8s ease-out';
+                document.body.appendChild(p);
+                requestAnimationFrame(() => {
+                    p.style.left = (parseFloat(p.style.left) + (Math.random() - 0.5) * 30) + '%';
+                    p.style.top = (Math.random() * 40 + 30) + '%';
+                    p.style.opacity = '0';
+                    p.style.transform = 'scale(0)';
+                });
+                setTimeout(() => p.remove(), 1000);
+            }
+        }
+
+        function createConfetti(count = 30) {
+            const emojis = ['🎉', '🎊', '⭐', '🪑', '🏆', '💼', '✨', '🪙'];
+            for (let i = 0; i < count; i++) {
                 setTimeout(() => {
-                    const confetti = document.createElement('div');
-                    confetti.className = 'confetti';
-                    confetti.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-                    confetti.style.left = Math.random() * 100 + 'vw';
-                    confetti.style.fontSize = (Math.random() * 20 + 14) + 'px';
-                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
-                    document.body.appendChild(confetti);
-                    setTimeout(() => confetti.remove(), 4000);
+                    const c = document.createElement('div');
+                    c.className = 'confetti';
+                    c.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    c.style.left = Math.random() * 100 + 'vw';
+                    c.style.fontSize = (Math.random() * 18 + 14) + 'px';
+                    c.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    document.body.appendChild(c);
+                    setTimeout(() => c.remove(), 4000);
                 }, i * 60);
             }
         }
 
-        function resetGame() {
-            score = 0;
-            blockedServices = [];
-            selectedService = null;
-            currentRotation = 0;
-            spinning = false;
+        // ============ SAVE/LOAD ============
+        function saveGame() {
+            const save = { ...gs };
+            delete save.selectedService;
+            delete save.spinning;
+            localStorage.setItem('rkn_save_v3', JSON.stringify(save));
+        }
 
+        function loadGame() {
+            const saved = localStorage.getItem('rkn_save_v3');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    Object.assign(gs, data);
+                    gs.selectedService = null;
+                    gs.spinning = false;
+                    gs.autoSpin = false;
+                } catch (e) {}
+            }
+        }
+
+        // ============ RESET ============
+        function resetGame() {
+            localStorage.removeItem('rkn_save_v3');
+            gs = {
+                score: 0, totalBlocked: 0, coins: 0, xp: 0, level: 1,
+                streak: 1, maxStreak: 1, lastBlockTime: 0, rankIndex: 0,
+                blockedServices: [], selectedService: null, spinning: false,
+                currentRotation: 0, totalSpins: 0, legendaryBlocked: 0,
+                totalPurchases: 0, ownedSkins: ['skin_classic'], activeSkin: 'skin_classic',
+                ownedSkills: [], powerUps: { doubleXP: 0, doubleCoins: 0, lucky: 0 },
+                activePowerUps: { doubleXP: false, doubleCoins: false, lucky: false },
+                unlockedAchievements: [], dailyClaimed: false, autoSpin: false,
+                totalCoinsEarned: 0, totalXPEarned: 0,
+            };
             document.getElementById('victoryModal').classList.add('hidden');
             document.getElementById('resultCard').classList.add('hidden');
             document.getElementById('spinBtn').disabled = false;
-
-            updateScore();
-            document.getElementById('rankHint').textContent = 'Заблокируйте 5 сервисов, чтобы получить кресло чиновника!';
-
-            const list = document.getElementById('blockedList');
-            list.innerHTML = '<p id="emptyList" class="text-gray-500 text-sm italic">Пока ничего не заблокировано...</p>';
-            document.getElementById('blockedCount').textContent = '0';
-
-            const rank = document.getElementById('rank');
-            rank.textContent = 'Стажёр';
-            rank.className = 'rank-badge bg-gray-600 text-gray-300';
-
-            drawWheel();
+            const db = document.getElementById('dailyBonusBtn');
+            db.disabled = false;
+            db.textContent = '🎁 Бонус: +50 🪙';
+            db.classList.add('daily-bonus');
+            document.getElementById('blockedList').innerHTML = '<p id="emptyList" class="text-gray-500 text-sm italic">Пока ничего не заблокировано...</p>';
+            updateAllUI(); updatePowerUpUI(); drawWheel(); switchTab('game');
         }
+
+        // ============ INIT ============
+        loadGame();
+        updateAllUI();
+        updatePowerUpUI();
+        drawWheel(gs.currentRotation);
+        renderShop();
+        renderAchievements();
+
+        if (gs.blockedServices.length > 0) {
+            document.getElementById('emptyList')?.remove();
+            gs.blockedServices.forEach(name => {
+                const s = services.find(sv => sv.name === name);
+                if (s) {
+                    const list = document.getElementById('blockedList');
+                    const item = document.createElement('div');
+                    item.className = 'blocked-item bg-red-900/30 border border-red-500/20 rounded-xl flex items-center gap-3';
+                    item.innerHTML = `
+                        <span class="text-xl">${s.icon}</span>
+                        <div class="flex-1 min-w-0">
+                            <div class="font-bold text-sm line-through text-red-400">${s.name}</div>
+                        </div>
+                        <span style="color:${rarityColors[s.rarity]}" class="text-xs font-bold">${rarityNames[s.rarity]}</span>
+                        <span class="text-base">🚫</span>
+                    `;
+                    list.appendChild(item);
+                }
+            });
+        }
+
+        if (gs.dailyClaimed) {
+            const db = document.getElementById('dailyBonusBtn');
+            db.disabled = true;
+            db.textContent = '✅ Получен';
+            db.classList.remove('daily-bonus');
+        }
+
+        window.addEventListener('resize', () => { drawWheel(gs.currentRotation); });
     </script>
 </body>
 </html>
